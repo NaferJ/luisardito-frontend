@@ -113,6 +113,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const lastDot = lastSegment.lastIndexOf('.')
   const hasFileExtension = lastDot !== -1 && lastDot < lastSegment.length - 1
   if (pathname.startsWith('/_next') || pathname === '/favicon.ico' || hasFileExtension) return NextResponse.next()
+  if (pathname.startsWith('/u/')) return NextResponse.next()
   if (pathname.startsWith('/shop/api/') || pathname.startsWith('/shop/auth/')) return NextResponse.next()
 
   const firstSegment = pathname.split('/')[1]
