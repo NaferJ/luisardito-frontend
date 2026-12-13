@@ -1,5 +1,7 @@
 services:
   frontend:
+    # ~2.4x observed production usage (215 MiB); contains runaway growth.
+    mem_limit: 512m
     container_name: luisardito-web
     image: ghcr.io/naferj/luisardito-frontend:${FRONTEND_IMAGE_TAG:?FRONTEND_IMAGE_TAG is required}
     restart: unless-stopped
