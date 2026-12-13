@@ -71,6 +71,8 @@ jobs:
             NEXT_PUBLIC_API_URL=${{ secrets.FRONTEND_API_URL_PROD }}
             NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME_PROD }}
             NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET_PROD }}
+            NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+            UMAMI_UPSTREAM=${{ vars.UMAMI_UPSTREAM }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.platform_pair }}
           cache-to: type=gha,mode=max,scope=${{ matrix.platform_pair }}
@@ -177,13 +179,15 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ secrets.FRONTEND_API_URL_PROD }}
           NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME_PROD }}
           NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET_PROD }}
+          NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+          UMAMI_UPSTREAM: ${{ vars.UMAMI_UPSTREAM }}
         with:
           host: ${{ secrets.PROD_SSH_HOST }}
           username: ${{ secrets.PROD_SSH_USER }}
           key: ${{ secrets.PROD_SSH_KEY }}
           passphrase: ${{ secrets.PROD_SSH_PASSPHRASE }}
           port: ${{ secrets.PROD_SSH_PORT }}
-          envs: COMPOSE_B64,IMAGE_TAG,NEXT_PUBLIC_API_URL,NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
+          envs: COMPOSE_B64,IMAGE_TAG,NEXT_PUBLIC_API_URL,NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET,NEXT_PUBLIC_UMAMI_WEBSITE_ID,UMAMI_UPSTREAM
           script: |
             set -eu
             DEPLOY_DIR="$HOME/apps/luisardito-frontend"
@@ -215,6 +219,8 @@ jobs:
               "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}" \
               "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}" \
               "NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=${NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}" \
+              "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID}" \
+              "UMAMI_UPSTREAM=${UMAMI_UPSTREAM}" \
               > "$ENV_FILE"
             chmod 600 "$ENV_FILE"
 
