@@ -70,6 +70,14 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
             gtag('config', ${JSON.stringify(GA_MEASUREMENT_ID)});
           `}
         </Script>
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          <Script
+            src="/u/script.js"
+            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            data-performance="true"
+            strategy="afterInteractive"
+          />
+        )}
       </head>
       <body className="font-sans antialiased">
         <I18nProvider locale={lang} dictionary={dictionaries[lang]}>

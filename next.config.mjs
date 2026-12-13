@@ -1,3 +1,6 @@
+const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
+const umamiUpstream = process.env.UMAMI_UPSTREAM
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
@@ -25,7 +28,7 @@ const nextConfig = {
     ],
   },
   async rewrites() {
-    return [
+    const shopHostRewrites = [
       {
         source: '/:lang(en|es)/shop/:path*',
         has: [{ type: 'host', value: 'shop.luisardito.com' }],
@@ -62,6 +65,25 @@ const nextConfig = {
         destination: '/shop/:path*',
       },
     ]
+    if (!umamiWebsiteId) {
+      return shopHostRewrites
+    }
+    if (!umamiUpstream) {
+      throw new Error('UMAMI_UPSTREAM must be set when NEXT_PUBLIC_UMAMI_WEBSITE_ID is set.')
+    }
+    return {
+      beforeFiles: [
+        {
+          source: '/u/script.js',
+          destination: new URL('/script.js', umamiUpstream).href,
+        },
+        {
+          source: '/u/api/send',
+          destination: new URL('/api/send', umamiUpstream).href,
+        },
+      ],
+      afterFiles: shopHostRewrites,
+    }
   },
 }
 
