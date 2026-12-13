@@ -60,6 +60,7 @@ All env vars are `NEXT_PUBLIC_` (inlined into the client bundle at build time). 
 - `NEXT_PUBLIC_API_TIMEOUT` — request timeout in ms (default `10000`)
 - `NEXT_PUBLIC_APP_NAME` — display name (default `Luisardito`)
 - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` — unsigned image uploads
+- `NEXT_PUBLIC_UMAMI_WEBSITE_ID` / `UMAMI_UPSTREAM` — self-hosted Umami analytics; when the website ID is set at build time the tracker is embedded and `/u/*` rewrites proxy to the upstream (repo variables, not secrets)
 - Kick OAuth vars are documented for completeness but the actual OAuth flow runs on the backend
 
 In production these are supplied as Docker build args from GitHub secrets (`FRONTEND_API_URL_PROD`, `CLOUDINARY_CLOUD_NAME_PROD`, `CLOUDINARY_UPLOAD_PRESET_PROD`) and written to the server's `$HOME/.env.luisardito-frontend.production` file at deploy time.
@@ -68,100 +69,29 @@ In production these are supplied as Docker build args from GitHub secrets (`FRON
 
 This frontend consumes the `luisardito-shop-backend` API (running locally on port 3001 via Docker). The backend repo is at `C:\Users\NaferJ\Projects\Private\luisardito-shop-backend` — **read-only, do not modify**. If a data-shape mismatch is found, it is a backend bug and must be fixed there, not worked around silently in the frontend.
 
-## Project Board
+## Issue tracking (Linear)
 
-The backlog is tracked on the GitHub Projects board: https://github.com/users/NaferJ/projects/12
+The backlog lives in Linear — workspace `NaferJ`, team key `NAF`, project `luisardito`. Issues are created in Linear only, never on GitHub. Follow the global workflow in the user's `AGENTS.md` ("Issue tracking (Linear)") and the `new-issue` skill.
 
-### Fields
-
-- **Status** — Todo / In Progress / In Review / Done
-- **Priority** — High / Medium / Low
-
-Sprint and category are tracked via labels (`feature`, `tooling`, etc.) instead of board fields.
-
-### Workflow
-
-Cards move through the following statuses:
-
-1. **Todo** — Issue created and added to the board, not yet started.
-2. **In Progress** — Actively being coded (branch checked out, work underway).
-3. **In Review** — PR is open and awaiting review/merge.
-4. **Done** — PR merged. PRs that include `Closes #NN` in their description auto-close the referenced issue and move the board card to Done.
-
-### gh CLI commands
-
-Common operations for working with the board:
-
-- View the board:
-  `gh project item-list 12 --owner NaferJ`
-- Create an issue:
-  `gh issue create --repo NaferJ/luisardito-frontend --title "..." --body "..."`
-- Add an issue to the board:
-  `gh project item-add 12 --owner NaferJ --url <issue-url>`
-
-### Labels
-
-Apply labels to every issue to categorize work. The repo has 13 labels total:
-
-**Custom labels (apply to every issue):**
-- `feature` — New feature or UI component
-- `ops` — Operations, infra, CI/CD, deployment
-- `content` — Content, copy, or asset task (no code changes)
-- `tooling` — Developer tooling, workflow, config, monitoring
-
-**GitHub default labels (use when applicable):**
-- `bug` — Something isn't working
-- `documentation` — Improvements or additions to documentation
-- `enhancement` — New feature or request (use `feature` instead for UI work)
-- `good first issue` — Good for newcomers
-- `help wanted` — Extra attention is needed
-- `question` — Further information is requested
-- `duplicate` — This issue or pull request already exists
-- `invalid` — This doesn't seem right
-- `wontfix` — This will not be worked on
+- Exactly one category label per issue: `feature` `bug` `ops` `content` `tooling`. Priority uses Linear's native field. Sprints are Linear cycles — `sprint-N` labels are retired.
+- Every issue is assigned to `NaferJ` at creation — solo project, no unassigned tickets.
+- Branch names embed the lowercase issue id (e.g. `feat/naf-24-short-slug`). Use `prepare-pr` and write `Closes NAF-N` in the PR body for completed work or `Refs NAF-N` for partial work. Linear handles review and merge transitions.
+- PRs are assigned to `NaferJ` and carry the same category label as the linked issue.
+- The GitHub Issues tab stays enabled for external reports only — check Linear for a matching or synced ticket before filing, then close the original with a link.
 
 ### Milestones
 
-Milestones group issues and PRs toward a **release version** (e.g. "v2.1.0"). They are NOT the same as sprints:
+Milestones group PRs toward a **release version** (e.g. "v2.1.0"). They are NOT the same as cycles:
 
-- **Sprint** = time box ("what am I working on this cycle")
+- **Cycle** = time box ("what am I working on this cycle")
 - **Milestone** = release target ("what version does this ship in")
 
-**Only create a milestone when shipping a version with consumer-visible changes.** Tooling/ops/internal sprints get NO milestone. A milestone is created when you know which issues will ship in the next version bump; when all issues in the milestone are closed, the version is ready to release.
+Only create a milestone when shipping a version with consumer-visible changes. Tooling/ops/internal cycles get NO milestone.
 
-### Card movement rule
+### Project updates
 
-When working on an issue, the AI must:
-1. Move the card to **In Progress** when starting work (and tell the user)
-2. Move the card to **In Review** when a PR is opened (and tell the user)
-3. The card moves to **Done** automatically when the PR with `Closes #NN` merges
-
-Always tell the user when moving a card between statuses.
-
-### Assignment rule
-
-**Every issue must be assigned to NaferJ.** When creating an issue, always pass `--add-assignee NaferJ`. The board is a solo project — there are no unassigned cards.
-
-### Status updates
-
-Status updates are high-level project health reports (not task-level updates). Add one via the project board UI (side panel -> Add update).
-
-**When to add a status update:**
-- A sprint starts ("Sprint 1 started, target Sep 14")
-- A sprint ends ("Sprint 1 complete, 5/6 items done")
-- The project is at risk ("Blocked on backend API fix, sprint delayed")
-- A major milestone ships ("v2.1.0 released with leaderboard rebuild + admin promotions")
-
-**Cadence for solo work:** one update at sprint start + one at sprint end. Not every session.
-
-Each update has: Status (On track / At risk / Off track), start date, target date, and a brief Markdown message.
+Use Linear project updates for high-level health reports — one when a cycle starts, one when it ends, plus exceptions (at risk, major milestone shipped). Each has a health status (on track / at risk / off track) and a short Markdown message. Not every session.
 
 ### Issue templates
 
-Issue templates exist in `.github/ISSUE_TEMPLATE/`:
-
-- `feature.md` — feature requests (pages, components, UI)
-- `content.md` — content, copy, or asset tasks
-- `tooling.md` — tooling and infrastructure tasks
-
-Use these templates when creating new issues to keep descriptions consistent.
+Templates in `.github/ISSUE_TEMPLATE/` (`feature.md`, `content.md`, `tooling.md`) remain the structural reference for a well-written issue — use them when drafting Linear issue descriptions.
