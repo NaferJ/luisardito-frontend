@@ -23,6 +23,7 @@
   },
   "nav": {
     "shop": "Tienda",
+    "community": "Comunidad",
     "canjes": "Canjes",
     "promotions": "Promociones",
     "commands": "Comandos",
@@ -87,6 +88,29 @@
     "added": "Añadido",
     "improved": "Mejorado",
     "fixed": "Corregido"
+  },
+  "community": {
+    "title": "Comunidad",
+    "description": "Pregunta o comparte cualquier cosa...",
+    "pinned": "Fijado",
+    "like": "Me gusta",
+    "unlike": "Quitar me gusta",
+    "repliesAria": "{count} respuestas",
+    "newPostsOne": "Mostrar 1 publicación nueva",
+    "newPostsMany": "Mostrar {count} publicaciones nuevas",
+    "empty": "Todavía no hay publicaciones. Sé la primera persona en compartir algo.",
+    "error": "No se pudo cargar el feed de la comunidad.",
+    "retry": "Reintentar",
+    "loading": "Cargando más publicaciones...",
+    "postImage": "Imagen de la publicación",
+    "badgeCreator": "Creador",
+    "badgeMod": "Moderador",
+    "badgeDev": "Desarrollador",
+    "rateLimited": "Vas demasiado rápido. Inténtalo de nuevo en un momento.",
+    "timeNow": "ahora",
+    "timeMinutes": "{n}m",
+    "timeHours": "{n}h",
+    "timeDays": "{n}d"
   },
   "language": {
     "es": "Español",

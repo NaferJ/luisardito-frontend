@@ -128,7 +128,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     response.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365 })
     return response
   }
-  if (!normalizedPath.startsWith('/shop')) {
+  // /community shares the shop's token-refresh behaviour (so viewer_liked
+  // stays fresh) without being a protected route — guests still get the page.
+  const usesShopAuth =
+    normalizedPath.startsWith('/shop') ||
+    normalizedPath === '/community' ||
+    normalizedPath.startsWith('/community/')
+  if (!usesShopAuth) {
     const response = NextResponse.next()
     response.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365 })
     return response

@@ -7,7 +7,7 @@ import { LocaleSwitcher } from "@/components/i18n/locale-switcher"
 import { useI18n } from "@/components/i18n/provider"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
-import { browseLinks, accountLinks, adminLinks, avatarColors } from "@/lib/nav-data"
+import { browseLinks, landingNavLinks, accountLinks, adminLinks, avatarColors } from "@/lib/nav-data"
 import { landingHref } from "@/components/i18n/locale-link"
 import { SidebarPromoCards } from "@/components/sidebar-promo-cards"
 import { getKickOAuthUrl } from "@/lib/kick-auth"
@@ -128,15 +128,18 @@ function AccountPill({
 function NavSections({
   user,
   activeHref,
+  shopHost,
 }: Readonly<{
   user: ReturnType<typeof useUser>
   activeHref: string
+  shopHost: boolean
 }>) {
-  const { dictionary } = useI18n()
+  const { dictionary, locale } = useI18n()
   const labelFor = (href: string, fallback: string) => {
     const key = href.split('/').pop() ?? ''
     const labels: Record<string, string> = {
       shop: dictionary.nav.shop,
+      community: dictionary.nav.community,
       canjes: dictionary.nav.canjes,
       promociones: dictionary.nav.promotions,
       comandos: dictionary.nav.commands,
@@ -155,6 +158,14 @@ function NavSections({
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{dictionary.common.browse}</span>
         {browseLinks.map((link) => (
           <NavLink key={link.href} href={link.href} label={labelFor(link.href, link.label)} active={link.href === activeHref} />
+        ))}
+        {landingNavLinks.map((link) => (
+          <NavLink
+            key={link.href}
+            href={landingHref(link.href, locale, shopHost)}
+            label={labelFor(link.href, link.label)}
+            active={link.href === activeHref}
+          />
         ))}
       </div>
       {user && (
@@ -343,10 +354,18 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
 
   const visibleHrefs: string[] = [
     ...browseLinks.map((l) => l.href),
+    ...landingNavLinks.map((l) => l.href),
     ...(user ? accountLinks.map((l) => l.href) : []),
     ...(user && user.rol_id >= 3 ? adminLinks.map((l) => l.href) : []),
   ]
-  const activeHref = getActiveHref(pathname, visibleHrefs)
+  // Nav hrefs are locale-less ("/shop", "/community") while usePathname is
+  // locale-prefixed ("/es/shop") — strip the locale segment before matching.
+  // On the shop host, "/" renders the shop feed, so it maps to "/shop".
+  const routePath = pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "/"
+  const activeHref = getActiveHref(
+    routePath === "/" && shopHost ? "/shop" : routePath,
+    visibleHrefs,
+  )
   const homeHref = landingHref("/", locale, shopHost)
 
   return (
@@ -381,7 +400,7 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
       <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} homeHref={homeHref}>
         <div className="flex h-full flex-col gap-6 overflow-hidden">
           <div className="flex-1 overflow-y-auto">
-            <NavSections user={user} activeHref={activeHref} />
+            <NavSections user={user} activeHref={activeHref} shopHost={shopHost} />
           </div>
           <SidebarFooter user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} mobile shopHost={shopHost} />
         </div>
@@ -394,7 +413,7 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
             <Logo homeHref={homeHref} />
             <AccountPill user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} />
           </div>
-          <NavSections user={user} activeHref={activeHref} />
+          <NavSections user={user} activeHref={activeHref} shopHost={shopHost} />
         </div>
         <SidebarFooter user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} shopHost={shopHost} />
       </aside>

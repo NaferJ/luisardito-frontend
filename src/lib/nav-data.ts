@@ -2,6 +2,12 @@ export const browseLinks = [
   { label: "Shop", href: "/shop" },
 ] as const
 
+// Non-shop pages only exist on the apex host — the sidebar links them
+// through landingHref so they stay reachable from shop.luisardito.com.
+export const landingNavLinks = [
+  { label: "Community", href: "/community" },
+] as const
+
 export const accountLinks = [
   { label: "Canjes", href: "/shop/canjes" },
   { label: "Promotions", href: "/shop/promociones" },
