@@ -2,7 +2,7 @@
  * proxy routes (which attach the auth cookie) — never the backend
  * directly — so this module stays free of next/headers imports. */
 
-import type { CommunityFeedPage } from '@/types/community'
+import type { CommunityComment, CommunityFeedPage } from '@/types/community'
 
 export class CommunityRequestError extends Error {
   constructor(
@@ -42,4 +42,25 @@ export function togglePostLike(
   postId: number,
 ): Promise<{ liked: boolean; like_count: number }> {
   return communityFetch(`posts/${postId}/like`, { method: 'POST' })
+}
+
+export function toggleCommentLike(
+  commentId: number,
+): Promise<{ liked: boolean; like_count: number }> {
+  return communityFetch(`comments/${commentId}/like`, { method: 'POST' })
+}
+
+/** Backend validation caps comment bodies at 2000 characters after trim —
+ * enforced server-side, and its validation message is surfaced inline by
+ * the composer rather than pre-validated here. */
+export function createComment(
+  postId: number,
+  body: string,
+  parentId?: number,
+): Promise<CommunityComment> {
+  return communityFetch(`posts/${postId}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parentId ? { body, parent_id: parentId } : { body }),
+  })
 }

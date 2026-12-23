@@ -7,7 +7,7 @@ import { LocaleSwitcher } from "@/components/i18n/locale-switcher"
 import { useI18n } from "@/components/i18n/provider"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
-import { browseLinks, landingNavLinks, accountLinks, adminLinks, avatarColors } from "@/lib/nav-data"
+import { browseLinks, accountLinks, adminLinks, avatarColors } from "@/lib/nav-data"
 import { landingHref } from "@/components/i18n/locale-link"
 import { SidebarPromoCards } from "@/components/sidebar-promo-cards"
 import { getKickOAuthUrl } from "@/lib/kick-auth"
@@ -128,18 +128,15 @@ function AccountPill({
 function NavSections({
   user,
   activeHref,
-  shopHost,
 }: Readonly<{
   user: ReturnType<typeof useUser>
   activeHref: string
-  shopHost: boolean
 }>) {
-  const { dictionary, locale } = useI18n()
+  const { dictionary } = useI18n()
   const labelFor = (href: string, fallback: string) => {
     const key = href.split('/').pop() ?? ''
     const labels: Record<string, string> = {
       shop: dictionary.nav.shop,
-      community: dictionary.nav.community,
       canjes: dictionary.nav.canjes,
       promociones: dictionary.nav.promotions,
       comandos: dictionary.nav.commands,
@@ -159,14 +156,9 @@ function NavSections({
         {browseLinks.map((link) => (
           <NavLink key={link.href} href={link.href} label={labelFor(link.href, link.label)} active={link.href === activeHref} />
         ))}
-        {landingNavLinks.map((link) => (
-          <NavLink
-            key={link.href}
-            href={landingHref(link.href, locale, shopHost)}
-            label={labelFor(link.href, link.label)}
-            active={link.href === activeHref}
-          />
-        ))}
+        {/* landingNavLinks (Community) intentionally not rendered while the
+            feature is under construction — the export and dictionary keys
+            stay in place because the entry returns at ship time. */}
       </div>
       {user && (
         <div className="flex flex-col gap-2.5">
@@ -354,7 +346,6 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
 
   const visibleHrefs: string[] = [
     ...browseLinks.map((l) => l.href),
-    ...landingNavLinks.map((l) => l.href),
     ...(user ? accountLinks.map((l) => l.href) : []),
     ...(user && user.rol_id >= 3 ? adminLinks.map((l) => l.href) : []),
   ]
@@ -400,7 +391,7 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
       <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} homeHref={homeHref}>
         <div className="flex h-full flex-col gap-6 overflow-hidden">
           <div className="flex-1 overflow-y-auto">
-            <NavSections user={user} activeHref={activeHref} shopHost={shopHost} />
+            <NavSections user={user} activeHref={activeHref} />
           </div>
           <SidebarFooter user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} mobile shopHost={shopHost} />
         </div>
@@ -413,7 +404,7 @@ export function SiteSidebar({ shopHost }: Readonly<{ shopHost: boolean }>) {
             <Logo homeHref={homeHref} />
             <AccountPill user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} />
           </div>
-          <NavSections user={user} activeHref={activeHref} shopHost={shopHost} />
+          <NavSections user={user} activeHref={activeHref} />
         </div>
         <SidebarFooter user={user} isRedirecting={isRedirecting} onLogin={handleKickLogin} shopHost={shopHost} />
       </aside>

@@ -10,15 +10,21 @@ import { cn } from "@/lib/utils"
 
 /** Optimistic like toggle for a community post. Guests (and expired
  * sessions answered with 401) are sent through the same Kick OAuth
- * redirect as the sidebar login. */
+ * redirect as the sidebar login. `size="lg"` is the overlay actions-row
+ * variant; `onChange` mirrors every state transition so surrounding
+ * chrome (the overlay stats column) can stay in sync. */
 export function LikeButton({
   postId,
   initialLiked,
   initialCount,
+  size = "sm",
+  onChange,
 }: Readonly<{
   postId: number
   initialLiked: boolean
   initialCount: number
+  size?: "sm" | "lg"
+  onChange?: (liked: boolean, count: number) => void
 }>) {
   const { dictionary } = useI18n()
   const user = useUser()
@@ -26,6 +32,12 @@ export function LikeButton({
   const [count, setCount] = useState(initialCount)
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+
+  const apply = (nextLiked: boolean, nextCount: number) => {
+    setLiked(nextLiked)
+    setCount(nextCount)
+    onChange?.(nextLiked, nextCount)
+  }
 
   const handleClick = async () => {
     if (pending) return
@@ -36,18 +48,15 @@ export function LikeButton({
 
     const prevLiked = liked
     const prevCount = count
-    setLiked(!prevLiked)
-    setCount(prevLiked ? prevCount - 1 : prevCount + 1)
+    apply(!prevLiked, prevLiked ? prevCount - 1 : prevCount + 1)
     setPending(true)
     setNotice(null)
 
     try {
       const result = await togglePostLike(postId)
-      setLiked(result.liked)
-      setCount(result.like_count)
+      apply(result.liked, result.like_count)
     } catch (error) {
-      setLiked(prevLiked)
-      setCount(prevCount)
+      apply(prevLiked, prevCount)
       if (error instanceof CommunityRequestError && error.status === 401) {
         window.location.replace(getKickOAuthUrl())
         return
@@ -61,6 +70,8 @@ export function LikeButton({
     }
   }
 
+  const large = size === "lg"
+
   return (
     <span className="flex items-center gap-1.5">
       <button
@@ -70,11 +81,12 @@ export function LikeButton({
         aria-pressed={liked}
         aria-label={liked ? dictionary.community.unlike : dictionary.community.like}
         className={cn(
-          "flex items-center gap-1.5 text-[12px] transition-colors disabled:opacity-60",
+          "flex items-center gap-1.5 transition-colors disabled:opacity-60",
+          large ? "text-[14px]" : "text-[12px]",
           liked ? "text-gold" : "text-muted-foreground hover:text-foreground",
         )}
       >
-        <Heart className={cn("size-4", liked && "fill-current")} aria-hidden="true" />
+        <Heart className={cn(large ? "size-5" : "size-4", liked && "fill-current")} aria-hidden="true" />
         <span aria-hidden="true">{count}</span>
       </button>
       {notice && (

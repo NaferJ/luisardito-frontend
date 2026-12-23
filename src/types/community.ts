@@ -48,3 +48,29 @@ export interface CommunityFeedPage {
   limit: number
   pages: number
 }
+
+/** The backend threads comments one level deep: every reply is attached to
+ * its top-level ancestor, so `replies` never nests further. A hidden
+ * comment that still has visible replies survives as a placeholder with
+ * `body: null`, `author: null` and `status: "hidden"`. */
+export interface CommunityComment {
+  id: number
+  post_id: number
+  parent_id: number | null
+  body: string | null
+  status: string
+  pinned: boolean
+  like_count: number
+  viewer_liked: boolean
+  author: CommunityAuthor | null
+  creado: string
+  actualizado: string
+  edited_at: string | null
+  replies: CommunityComment[]
+}
+
+/** `GET /api/community/posts/<id>` — the post detail endpoint embeds the
+ * full comment tree; there is no separate comments endpoint. */
+export interface CommunityPostDetail extends CommunityPost {
+  comments: CommunityComment[]
+}
