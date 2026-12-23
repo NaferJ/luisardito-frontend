@@ -23,6 +23,7 @@
   },
   "nav": {
     "shop": "Shop",
+    "community": "Community",
     "canjes": "Redemptions",
     "promotions": "Promotions",
     "commands": "Commands",
@@ -87,6 +88,29 @@
     "added": "Added",
     "improved": "Improved",
     "fixed": "Fixed"
+  },
+  "community": {
+    "title": "Community",
+    "description": "Ask or share anything...",
+    "pinned": "Pinned",
+    "like": "Like post",
+    "unlike": "Unlike post",
+    "repliesAria": "{count} replies",
+    "newPostsOne": "Show 1 new post",
+    "newPostsMany": "Show {count} new posts",
+    "empty": "No posts yet. Be the first to share something.",
+    "error": "Could not load the community feed.",
+    "retry": "Retry",
+    "loading": "Loading more posts...",
+    "postImage": "Post image",
+    "badgeCreator": "Creator",
+    "badgeMod": "Moderator",
+    "badgeDev": "Developer",
+    "rateLimited": "You're doing that too fast. Try again in a moment.",
+    "timeNow": "now",
+    "timeMinutes": "{n}m",
+    "timeHours": "{n}h",
+    "timeDays": "{n}d"
   },
   "language": {
     "es": "Español",
