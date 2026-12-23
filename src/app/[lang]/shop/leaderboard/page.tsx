@@ -14,6 +14,7 @@ import {
   type Locale,
 } from '@/lib/i18n'
 import { interpolate } from '@/lib/i18n/shared'
+import { localeAlternates } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -26,6 +27,7 @@ export async function generateMetadata({
   return {
     title: dictionaries[locale].leaderboard.metaTitle,
     description: dictionaries[locale].leaderboard.metaDescription,
+    alternates: localeAlternates('/shop/leaderboard'),
   }
 }
 

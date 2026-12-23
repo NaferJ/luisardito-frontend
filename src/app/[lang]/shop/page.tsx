@@ -1,7 +1,13 @@
+import type { Metadata } from "next"
 import { ShopBrowse } from "@/components/shop-browse"
 import { getProducts } from "@/lib/products"
 import { getTopLeaderboard } from "@/lib/leaderboard"
 import { getDictionary } from "@/lib/i18n"
+import { localeAlternates } from "@/lib/seo"
+
+export function generateMetadata(): Metadata {
+  return { alternates: localeAlternates('/shop') }
+}
 
 export default async function ShopPage() {
   const [products, leaderboard, dictionary] = await Promise.all([getProducts(), getTopLeaderboard(5), getDictionary()])

@@ -9,6 +9,7 @@ import { I18nProvider } from '@/components/i18n/provider'
 import { getCurrentUser } from '@/lib/auth'
 import { GA_MEASUREMENT_ID } from '@/lib/analytics'
 import { dictionaries, hasLocale, locales, type Locale } from '@/lib/i18n'
+import { ogAlternateLocale, ogLocale } from '@/lib/seo'
 import '../globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
@@ -34,22 +35,25 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     metadataBase: new URL('https://luisardito.com'),
     title,
     description,
-    generator: 'v0.app',
     icons: { icon: '/icon.svg' },
+    // `./` resolves against the current request pathname at render time, so
+    // every page in the tree gets a correct self-referential canonical and
+    // og:url instead of pointing back at the locale home.
+    alternates: { canonical: './' },
     openGraph: {
       title,
       description,
-      url: `/${locale}`,
+      url: './',
       siteName: 'Luisardito',
-      images: [{ url: '/landing/hero.png', width: 2302, height: 1024, alt: 'Luisardito' }],
-      locale: locale === 'es' ? 'es_ES' : 'en_US',
+      locale: ogLocale(locale),
+      alternateLocale: ogAlternateLocale(locale),
       type: 'website',
     },
+    // No openGraph.images or twitter.images here: the file-convention
+    // `opengraph-image.png` in this segment supplies them (Twitter inherits
+    // the OG image, title, and description automatically).
     twitter: {
       card: 'summary_large_image',
-      title,
-      description,
-      images: ['/landing/hero.png'],
     },
   }
 }
