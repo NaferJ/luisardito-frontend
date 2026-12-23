@@ -4,13 +4,18 @@ import { SiteShell } from "@/components/site-shell"
 import { CommunityFeed } from "@/components/community/community-feed"
 import { getCommunityFeed } from "@/lib/community"
 import { dictionaries, getDictionary, hasLocale, type Locale } from "@/lib/i18n"
+import { localeAlternates } from "@/lib/seo"
 import type { CommunityFeedPage } from "@/types/community"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
   const locale: Locale = lang
-  return { title: `${dictionaries[locale].community.title} — Luisardito`, description: dictionaries[locale].community.description }
+  return {
+    title: `${dictionaries[locale].community.title} — Luisardito`,
+    description: dictionaries[locale].community.description,
+    alternates: localeAlternates('/community'),
+  }
 }
 
 export default async function CommunityPage() {

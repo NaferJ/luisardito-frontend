@@ -1,8 +1,14 @@
 import type { ComponentType } from "react"
+import type { Metadata } from "next"
 import { SiteShell } from "@/components/site-shell"
 import { makerSocials, kofiUrl } from "@/lib/landing-data"
 import { getDictionary } from "@/lib/i18n"
+import { localeAlternates } from "@/lib/seo"
 import { GitHubLogo, InstagramLogo, XLogo, KofiLogo } from "@/components/brand-icons"
+
+export function generateMetadata(): Metadata {
+  return { alternates: localeAlternates('/info') }
+}
 
 const MAKER_SOCIAL_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   GitHub: GitHubLogo,

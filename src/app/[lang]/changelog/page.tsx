@@ -4,12 +4,17 @@ import { SiteShell } from "@/components/site-shell"
 import { ChangelogReleaseCard } from "@/components/changelog-release"
 import { releases } from "@/content/changelog"
 import { dictionaries, hasLocale, type Locale } from "@/lib/i18n"
+import { localeAlternates } from "@/lib/seo"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
   const locale: Locale = lang
-  return { title: `${dictionaries[locale].changelog.title} — Luisardito`, description: dictionaries[locale].changelog.description }
+  return {
+    title: `${dictionaries[locale].changelog.title} — Luisardito`,
+    description: dictionaries[locale].changelog.description,
+    alternates: localeAlternates('/changelog'),
+  }
 }
 
 export default async function ChangelogPage() {

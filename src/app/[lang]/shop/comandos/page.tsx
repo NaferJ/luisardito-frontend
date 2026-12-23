@@ -4,6 +4,7 @@ import { getPublicBotCommands } from '@/lib/comandos'
 import { ComandosTable } from '@/components/shop/comandos-table'
 import { dictionaries, getDictionary, hasLocale, type Locale } from '@/lib/i18n'
 import { interpolate } from '@/lib/i18n/shared'
+import { localeAlternates } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -16,6 +17,7 @@ export async function generateMetadata({
   return {
     title: dictionaries[locale].comandos.metaTitle,
     description: dictionaries[locale].comandos.metaDescription,
+    alternates: localeAlternates('/shop/comandos'),
   }
 }
 
