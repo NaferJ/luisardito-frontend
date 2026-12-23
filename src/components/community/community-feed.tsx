@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { CommunityPostCard } from "@/components/community/post-card"
+import { useFeedOrder } from "@/components/community/feed-order-provider"
 import { useI18n } from "@/components/i18n/provider"
 import { fetchFeedPage, fetchNewPostsCount } from "@/lib/community-client"
 import { interpolate } from "@/lib/i18n/shared"
@@ -48,6 +49,7 @@ export function CommunityFeed({
   initialError: boolean
 }>) {
   const { dictionary } = useI18n()
+  const { setPosts: setFeedOrderPosts } = useFeedOrder()
   const [posts, setPosts] = useState<CommunityPost[]>(initialData?.posts ?? [])
   const [page, setPage] = useState(initialData?.page ?? 1)
   const [pages, setPages] = useState(initialData?.pages ?? 1)
@@ -60,6 +62,12 @@ export function CommunityFeed({
   const topRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const inFlight = useRef(false)
+
+  // Publish the loaded ordering so the post overlay can walk it with its
+  // prev/next chevrons and fill the more-posts rail without refetching.
+  useEffect(() => {
+    setFeedOrderPosts(posts)
+  }, [posts, setFeedOrderPosts])
 
   const applyFirstPage = useCallback((data: CommunityFeedPage) => {
     setPosts(data.posts)

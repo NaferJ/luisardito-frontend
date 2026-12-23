@@ -9,13 +9,20 @@ import { getAuthToken } from '@/lib/cookies'
  * Strict allowlist of proxied paths — anything else is a 404:
  *   GET  posts                 -> GET /api/community/posts
  *   GET  posts/new-count       -> GET /api/community/posts/new-count
+ *   GET  posts/<id>            -> GET /api/community/posts/<id>
  *   POST posts/<id>/like       -> POST /api/community/posts/<id>/like
+ *   POST posts/<id>/comments   -> POST /api/community/posts/<id>/comments
+ *   POST comments/<id>/like    -> POST /api/community/comments/<id>/like
+ *
+ * There is no GET posts/<id>/comments passthrough on purpose: the backend
+ * embeds the comment tree in the post detail response.
  */
 
 type Context = { params: Promise<{ path: string[] }> }
 
 const GET_PATHS = new Set(['posts', 'posts/new-count'])
-const POST_LIKE_PATH = /^posts\/\d+\/like$/
+const GET_POST_DETAIL_PATH = /^posts\/\d+$/
+const POST_WRITE_PATHS = [/^posts\/\d+\/like$/, /^posts\/\d+\/comments$/, /^comments\/\d+\/like$/]
 
 function upstreamUrl(joined: string, search: string): string {
   return `${API_BASE_URL}/api/community/${joined}${search}`
@@ -29,7 +36,7 @@ async function passthrough(response: globalThis.Response): Promise<Response> {
 export async function GET(request: Request, context: Context): Promise<Response> {
   const { path } = await context.params
   const joined = path.join('/')
-  if (!GET_PATHS.has(joined)) {
+  if (!GET_PATHS.has(joined) && !GET_POST_DETAIL_PATH.test(joined)) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
@@ -43,24 +50,31 @@ export async function GET(request: Request, context: Context): Promise<Response>
   return passthrough(response)
 }
 
-export async function POST(_request: Request, context: Context): Promise<Response> {
+export async function POST(request: Request, context: Context): Promise<Response> {
   const { path } = await context.params
   const joined = path.join('/')
-  if (!POST_LIKE_PATH.test(joined)) {
+  if (!POST_WRITE_PATHS.some((pattern) => pattern.test(joined))) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
   const token = await getAuthToken()
   if (!token) {
     return NextResponse.json(
-      { error: 'You must be logged in to like a post.' },
+      { error: 'You must be logged in to write to the community.' },
       { status: 401 },
     )
   }
 
+  // Comment creation needs the JSON body forwarded; the like endpoints
+  // have no body, so an empty read is fine for them.
+  const bodyText = await request.text()
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
+  if (bodyText.length > 0) headers['Content-Type'] = 'application/json'
+
   const response = await fetch(upstreamUrl(joined, ''), {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers,
+    body: bodyText.length > 0 ? bodyText : undefined,
     cache: 'no-store',
   })
   return passthrough(response)
