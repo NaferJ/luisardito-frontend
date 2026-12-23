@@ -142,13 +142,13 @@ export function PostOverlayShell({
           NOSONAR: click-on-void is a mouse convenience only; closing is
           fully keyboard-accessible through the Escape key and the focusable
           close button, so no keyboard listener belongs on these containers. */}
-      <div
+      <div // NOSONAR — typescript:S1082 false positive, see note above
         className={cn("relative z-10 flex-1 overflow-y-auto overscroll-contain")}
-        onClick={closeOnVoid} // NOSONAR typescript:S1082 — see note above
+        onClick={closeOnVoid}
       >
-        <div
+        <div // NOSONAR — typescript:S1082 false positive, see note above
           className="mx-auto min-h-full w-full max-w-[1340px] xl:px-6 xl:py-10"
-          onClick={closeOnVoid} // NOSONAR typescript:S1082 — see note above
+          onClick={closeOnVoid}
         >
           <div className="min-h-full bg-background xl:rounded-2xl xl:shadow-2xl">{children}</div>
         </div>
