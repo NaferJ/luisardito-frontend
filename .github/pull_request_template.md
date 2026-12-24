@@ -1,8 +1,8 @@
 ## Issue
 
-<!-- Link the issue this PR closes. This auto-closes the issue on merge
-     and moves the project board card to Done. -->
-Closes #
+<!-- Link the Linear issue this PR closes using the exact magic-word format.
+     This drives the Linear review/merge automation. -->
+Closes NAF-
 
 ## What
 
@@ -20,9 +20,11 @@ Closes #
 
 ## Release impact
 
-<!-- Consumer-visible change? Then: version bump + changelog entry in
+<!-- Batch-member PR for a planned consumer-visible release? Then: NO version
+     bump and NO changelog entry here; name the target release/milestone instead.
+     Final release PR for the batch? Then: version bump + changelog entry in
      src/content/changelog/. Pure tooling/internal/docs? Then: NO bump, NO
-     changelog. State which and why. -->
+     changelog. Published tags/releases are immutable. State which and why. -->
 
 ## Verification (local gates — all must be green)
 
