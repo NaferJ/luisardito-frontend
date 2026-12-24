@@ -12,4 +12,5 @@ export type ChangelogRelease = {
   date: string
   title: LocalizedText
   changes: ChangelogChange[]
+  compareFrom?: string
 }

@@ -87,7 +87,10 @@
     "changes": "changes",
     "added": "Added",
     "improved": "Improved",
-    "fixed": "Fixed"
+    "fixed": "Fixed",
+    "versions": "Versions",
+    "githubRelease": "GitHub Release",
+    "compareChanges": "Compare changes"
   },
   "community": {
     "title": "Community",

@@ -19,6 +19,7 @@ const release: ChangelogRelease = {
     { type: "fixed", text: { en: "User profiles and points updates now work reliably.", es: "Los perfiles y las actualizaciones de puntos ahora funcionan de forma fiable." } },
     { type: "fixed", text: { en: "Bot commands page now shows all fields correctly.", es: "La página de comandos del bot ahora muestra todos los campos correctamente." } },
   ],
+  compareFrom: "77aea1d82223020b5c36c49c93327e13353803c2",
 }
 
 export default release
