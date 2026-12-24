@@ -31,6 +31,31 @@ See `.devin/rules/luisardito-frontend.md` for full code conventions and rules.
 - For visual changes, inspect `src/app/globals.css` and neighboring components so the existing grayscale/gold system and responsive patterns stay consistent.
 - For consumer-visible changes, check the issue milestone, `package.json`, and `src/content/changelog/` before deciding whether a version bump and release note are required.
 
+## Changelog and releases
+
+Detailed authoring instructions and the copy-ready release template live in
+`src/content/changelog/README.md`. House rules:
+
+- Use normal Semantic Versioning (`major.minor.patch`) only. Never use
+  four-part versions such as `2.3.1.101`.
+- Treat published tags/releases as immutable. Never move a tag, reuse a version,
+  or add newer commits under an already published version. Release notes may be
+  edited only for typos or clarity, never to make an old version represent
+  newer work.
+- Batch related consumer-visible work into a planned release instead of creating
+  a separate version for every small merge. Use the target-version Linear
+  milestone to group the issues whose PRs ship in that batch.
+- Use a patch version for small fixes/polish batches, a minor version for
+  feature batches, and a major version only for large product-level changes.
+- A batch-member PR does not bump `package.json`, the lockfile, or changelog
+  content. The final release PR for the batch does all three and summarizes the
+  merged changes in consumer-facing language.
+- Because `main` deploys continuously, batch-member changes may reach production
+  before the release PR publishes the version; plan batches with that in mind.
+- Urgent or standalone changes may ship as their own patch release.
+- Create the GitHub tag/release only after the release PR merges, targeting the
+  exact resulting `main` commit. Never tag before merge.
+
 ## Commands
 
 - `npm run dev` — dev server (the user runs this; AI should not)
