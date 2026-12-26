@@ -7,6 +7,7 @@ import { CommunityAvatar, AuthorBadgeIcon, AuthorBadgePill } from "@/components/
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
+import { PostPoll } from "@/components/community/post-poll"
 import { CommentThread } from "@/components/community/comment-thread"
 import { CommentComposer } from "@/components/community/comment-composer"
 import { MorePostsRail } from "@/components/community/more-posts-rail"
@@ -141,6 +142,8 @@ export function CommunityPostDetailView({
         <PostBody body={post.body} size="lg" />
 
         <PostMedia media={post.media} alt={dictionary.community.postImage} hero />
+
+        {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
         <div className="flex items-center gap-6">
           <span

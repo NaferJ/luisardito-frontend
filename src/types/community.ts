@@ -15,6 +15,26 @@ export interface CommunityMedia {
   height?: number
 }
 
+export interface CommunityPollOption {
+  id: number
+  label: string
+  position: number
+  /** Null while results are hidden (viewer hasn't voted, poll not expired). */
+  votes: number | null
+}
+
+export interface CommunityPoll {
+  id: number
+  ends_at: string
+  /** Null while results are hidden (viewer hasn't voted, poll not expired). */
+  total_votes: number | null
+  expired: boolean
+  /** Sorted by `position`. */
+  options: CommunityPollOption[]
+  /** The option id the viewer voted for, or null. Votes are final. */
+  viewer_vote: number | null
+}
+
 export interface CommunityTopComment {
   id: number
   body: string
@@ -34,6 +54,7 @@ export interface CommunityPost {
   like_count: number
   comment_count: number
   top_comment: CommunityTopComment | null
+  poll: CommunityPoll | null
   author: CommunityAuthor | null
   creado: string
   actualizado: string

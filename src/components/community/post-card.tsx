@@ -7,6 +7,7 @@ import { CommunityAvatar, AuthorBadgeIcon } from "@/components/community/communi
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
+import { PostPoll } from "@/components/community/post-poll"
 import { formatRelativeTime } from "@/lib/relative-time"
 import { interpolate } from "@/lib/i18n/shared"
 import type { CommunityPost } from "@/types/community"
@@ -59,6 +60,8 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
             <PostMedia media={post.media} alt={dictionary.community.postImage} />
           </LocaleLink>
         )}
+
+        {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
         <div className="flex items-center gap-6">
           <LocaleLink

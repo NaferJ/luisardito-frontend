@@ -31,3 +31,25 @@ export function formatRelativeTime(
     ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
   }).format(date)
 }
+
+export interface TimeLeftLabels {
+  days: string
+  hours: string
+  minutes: string
+  lessThanMinute: string
+}
+
+/** Countdown for a deadline ("5h left" / "Termina en 5 h"). Computed at render
+ * time — callers that need a live countdown must re-render themselves. */
+export function formatTimeLeft(endsAt: string | Date, labels: TimeLeftLabels): string {
+  const end = typeof endsAt === 'string' ? new Date(endsAt) : endsAt
+  const diffSeconds = Math.floor((end.getTime() - Date.now()) / 1000)
+
+  const minutes = Math.floor(diffSeconds / 60)
+  if (minutes < 1) return labels.lessThanMinute
+  const hours = Math.floor(minutes / 60)
+  if (hours < 1) return interpolate(labels.minutes, { n: minutes })
+  const days = Math.floor(hours / 24)
+  if (days < 1) return interpolate(labels.hours, { n: hours })
+  return interpolate(labels.days, { n: days })
+}

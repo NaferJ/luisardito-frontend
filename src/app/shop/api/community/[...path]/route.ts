@@ -13,6 +13,7 @@ import { getAuthToken } from '@/lib/cookies'
  *   POST posts                 -> POST /api/community/posts
  *   POST posts/<id>/like       -> POST /api/community/posts/<id>/like
  *   POST posts/<id>/comments   -> POST /api/community/posts/<id>/comments
+ *   POST posts/<id>/poll/vote  -> POST /api/community/posts/<id>/poll/vote
  *   POST comments/<id>/like    -> POST /api/community/comments/<id>/like
  *
  * There is no GET posts/<id>/comments passthrough on purpose: the backend
@@ -23,7 +24,12 @@ type Context = { params: Promise<{ path: string[] }> }
 
 const GET_PATHS = new Set(['posts', 'posts/new-count'])
 const GET_POST_DETAIL_PATH = /^posts\/\d+$/
-const POST_WRITE_PATHS = [/^posts\/\d+\/like$/, /^posts\/\d+\/comments$/, /^comments\/\d+\/like$/]
+const POST_WRITE_PATHS = [
+  /^posts\/\d+\/like$/,
+  /^posts\/\d+\/comments$/,
+  /^posts\/\d+\/poll\/vote$/,
+  /^comments\/\d+\/like$/,
+]
 
 function upstreamUrl(joined: string, search: string): string {
   return `${API_BASE_URL}/api/community/${joined}${search}`
