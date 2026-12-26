@@ -10,6 +10,7 @@ import { getAuthToken } from '@/lib/cookies'
  *   GET  posts                 -> GET /api/community/posts
  *   GET  posts/new-count       -> GET /api/community/posts/new-count
  *   GET  posts/<id>            -> GET /api/community/posts/<id>
+ *   POST posts                 -> POST /api/community/posts
  *   POST posts/<id>/like       -> POST /api/community/posts/<id>/like
  *   POST posts/<id>/comments   -> POST /api/community/posts/<id>/comments
  *   POST comments/<id>/like    -> POST /api/community/comments/<id>/like
@@ -53,7 +54,7 @@ export async function GET(request: Request, context: Context): Promise<Response>
 export async function POST(request: Request, context: Context): Promise<Response> {
   const { path } = await context.params
   const joined = path.join('/')
-  if (!POST_WRITE_PATHS.some((pattern) => pattern.test(joined))) {
+  if (joined !== 'posts' && !POST_WRITE_PATHS.some((pattern) => pattern.test(joined))) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
@@ -65,7 +66,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     )
   }
 
-  // Comment creation needs the JSON body forwarded; the like endpoints
+  // Post/comment creation need the JSON body forwarded; the like endpoints
   // have no body, so an empty read is fine for them.
   const bodyText = await request.text()
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
