@@ -95,3 +95,20 @@ export interface CommunityComment {
 export interface CommunityPostDetail extends CommunityPost {
   comments: CommunityComment[]
 }
+
+/** `GET /api/community/recent-redemptions` — bare array, newest first.
+ * Any of user/product/cost_points can be null. */
+export interface CommunityRecentRedemption {
+  id: number
+  user: { id: number; nickname: string; avatar: string | null } | null
+  product: { id: number; name: string; image: string | null } | null
+  cost_points: number | null
+  created_at: string
+}
+
+/** `GET /api/community/weekly-top-earners` — bare array, rank order. */
+export interface CommunityTopEarner {
+  position: number
+  user: { id: number; nickname: string; avatar: string | null }
+  points: number
+}

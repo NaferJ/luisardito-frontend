@@ -15,12 +15,15 @@ export function CommunityAvatar({
   size = 40,
   className,
 }: Readonly<{
-  author: CommunityAuthor | null
-  size?: 32 | 36 | 40 | 56
+  /** Loose shape so rail cards can pass redemption/earner users, which
+   * carry no badge. */
+  author: Pick<CommunityAuthor, "id" | "nickname" | "avatar"> | null
+  size?: 28 | 32 | 36 | 40 | 56
   className?: string
 }>) {
   const src = safeImageUrl(author?.avatar)
   const sizing = {
+    28: { box: "size-7", text: "text-[11px]" },
     32: { box: "size-8", text: "text-[13px]" },
     36: { box: "size-9", text: "text-[14px]" },
     40: { box: "size-10", text: "text-[15px]" },

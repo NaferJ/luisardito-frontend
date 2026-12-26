@@ -2,7 +2,12 @@ import 'server-only'
 
 import { cache } from 'react'
 import { apiFetch } from '@/lib/api'
-import type { CommunityFeedPage, CommunityPostDetail } from '@/types/community'
+import type {
+  CommunityFeedPage,
+  CommunityPostDetail,
+  CommunityRecentRedemption,
+  CommunityTopEarner,
+} from '@/types/community'
 
 const PAGE_SIZE = 20
 
@@ -25,3 +30,21 @@ export const getCommunityPost = cache(
   (id: number): Promise<CommunityPostDetail> =>
     apiFetch<CommunityPostDetail>(`/api/community/posts/${id}`),
 )
+
+/** Public rail data: the N most recent reward redemptions (bare array,
+ * newest first). */
+export function getRecentRedemptions(limit = 4): Promise<CommunityRecentRedemption[]> {
+  return apiFetch<CommunityRecentRedemption[]>(
+    `/api/community/recent-redemptions?limit=${limit}`,
+    { skipAuth: true },
+  )
+}
+
+/** Public rail data: the top N point earners of the current week
+ * (bare array, rank order). */
+export function getWeeklyTopEarners(limit = 5): Promise<CommunityTopEarner[]> {
+  return apiFetch<CommunityTopEarner[]>(
+    `/api/community/weekly-top-earners?limit=${limit}`,
+    { skipAuth: true },
+  )
+}

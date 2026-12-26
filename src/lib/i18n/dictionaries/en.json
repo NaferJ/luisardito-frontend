@@ -155,7 +155,22 @@
     "pollLeftLessThanMinute": "<1m left",
     "pollOptionAria": "{label}, {pct}%",
     "pollOptionVotedAria": "{label}, {pct}%, your vote",
-    "pollError": "Could not register your vote."
+    "pollError": "Could not register your vote.",
+    "liveOnKick": "Live on Kick",
+    "watch": "Watch",
+    "yourPoints": "Your points",
+    "pts": "pts",
+    "pointsThisWeek": "+{n} this week",
+    "rank": "rank #{n}",
+    "redeemInShop": "Redeem in the shop",
+    "history": "History",
+    "redeem": "Redeem",
+    "loginToSeePoints": "Log in with Kick to see your points",
+    "recentRedemptions": "Recent redemptions",
+    "topEarners": "Top earners",
+    "thisWeek": "This week",
+    "seeFullLeaderboard": "See full leaderboard",
+    "reward": "Reward"
   },
   "language": {
     "es": "Español",

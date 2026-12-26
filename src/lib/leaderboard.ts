@@ -105,10 +105,16 @@ export async function getFullLeaderboard(
   }
 }
 
+/** `/api/leaderboard/me` adds `points_this_week` on top of the standard
+ * leaderboard entry. `data: null` means the user has no leaderboard row. */
+export interface MyLeaderboardPosition extends LeaderboardEntry {
+  points_this_week?: number
+}
+
 /** Fetch the current user's leaderboard position. Requires auth. */
-export async function getMyLeaderboardPosition(): Promise<LeaderboardEntry | null> {
+export async function getMyLeaderboardPosition(): Promise<MyLeaderboardPosition | null> {
   try {
-    const response = await apiFetch<{ data: LeaderboardEntry | null }>(
+    const response = await apiFetch<{ data: MyLeaderboardPosition | null }>(
       '/api/leaderboard/me',
     )
     return response.data ?? null

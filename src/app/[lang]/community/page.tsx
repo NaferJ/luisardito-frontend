@@ -2,8 +2,13 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { SiteShell } from "@/components/site-shell"
 import { CommunityFeed } from "@/components/community/community-feed"
-import { getCommunityFeed } from "@/lib/community"
-import { dictionaries, getDictionary, hasLocale, type Locale } from "@/lib/i18n"
+import { CommunityRail } from "@/components/community/rail/community-rail"
+import { PointsStrip } from "@/components/community/rail/points-strip"
+import { getCommunityFeed, getRecentRedemptions, getWeeklyTopEarners } from "@/lib/community"
+import { getBroadcasterInfo } from "@/lib/broadcaster"
+import { getCurrentUser } from "@/lib/auth"
+import { getMyLeaderboardPosition } from "@/lib/leaderboard"
+import { dictionaries, getDictionary, getRequestLocale, hasLocale, type Locale } from "@/lib/i18n"
 import { localeAlternates } from "@/lib/seo"
 import type { CommunityFeedPage } from "@/types/community"
 
@@ -20,16 +25,24 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function CommunityPage() {
   const dictionary = await getDictionary()
+  const locale = await getRequestLocale()
+  const user = await getCurrentUser()
 
-  // The feed must not take the whole page down when the backend is out —
-  // the client renders an error state with a Retry that refetches page 1.
-  let feed: CommunityFeedPage | null = null
-  let feedError = false
-  try {
-    feed = await getCommunityFeed({ page: 1, limit: 20 })
-  } catch {
-    feedError = true
-  }
+  // Every data source fails independently: the feed falls back to a client
+  // error state, and each rail card just doesn't render when its fetch fails.
+  const [feedResult, broadcasterResult, redemptionsResult, earnersResult, meResult] =
+    await Promise.allSettled([
+      getCommunityFeed({ page: 1, limit: 20 }),
+      getBroadcasterInfo(),
+      getRecentRedemptions(4),
+      getWeeklyTopEarners(5),
+      user ? getMyLeaderboardPosition() : Promise.resolve(null),
+    ])
+
+  const feed: CommunityFeedPage | null =
+    feedResult.status === "fulfilled" ? feedResult.value : null
+  const feedError = feedResult.status === "rejected"
+  const myPosition = meResult.status === "fulfilled" ? meResult.value : null
 
   return (
     <SiteShell>
@@ -40,10 +53,20 @@ export default async function CommunityPage() {
         </div>
         <div className="xl:flex xl:gap-8">
           <section className="w-full xl:max-w-[680px] xl:border-x xl:border-border">
+            {user && myPosition && <PointsStrip entry={myPosition} dictionary={dictionary} />}
             <CommunityFeed initialData={feed} initialError={feedError} />
           </section>
-          {/* Right rail reserved for NAF-63 — intentionally empty for now. */}
-          <aside className="hidden w-[380px] shrink-0 xl:block" />
+          <aside className="hidden w-[380px] shrink-0 xl:block">
+            <CommunityRail
+              broadcaster={broadcasterResult.status === "fulfilled" ? broadcasterResult.value : null}
+              loggedIn={user !== null}
+              myPosition={myPosition}
+              redemptions={redemptionsResult.status === "fulfilled" ? redemptionsResult.value : []}
+              topEarners={earnersResult.status === "fulfilled" ? earnersResult.value : []}
+              locale={locale}
+              dictionary={dictionary}
+            />
+          </aside>
         </div>
       </div>
     </SiteShell>
