@@ -171,7 +171,19 @@
     "topEarners": "Top earners",
     "thisWeek": "This week",
     "seeFullLeaderboard": "See full leaderboard",
-    "reward": "Reward"
+    "reward": "Reward",
+    "addPoll": "Add poll",
+    "removePoll": "Remove poll",
+    "pollOptionPlaceholder": "Option {n}",
+    "addPollOption": "+ Add option",
+    "removePollOption": "Remove option",
+    "pollLength": "Poll length",
+    "pollDuration1h": "1 hour",
+    "pollDuration6h": "6 hours",
+    "pollDuration1d": "1 day",
+    "pollDuration3d": "3 days",
+    "pollDuration7d": "7 days",
+    "pollDuplicateOptions": "Options must be different"
   },
   "language": {
     "es": "Español",

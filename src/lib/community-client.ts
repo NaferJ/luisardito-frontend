@@ -44,15 +44,25 @@ export function fetchNewPostsCount(since: string): Promise<{ count: number }> {
 }
 
 /** Creates a titleless community post. Media items must already be uploaded
- * to Cloudinary; the backend rejects any non-Cloudinary URL. */
+ * to Cloudinary; the backend rejects any non-Cloudinary URL. An optional
+ * poll (2–4 distinct trimmed options, duration 1–168h) rides in the same
+ * request — media and poll are mutually exclusive (enforced by the composer). */
 export function createPost(
   body: string,
   media: CommunityMedia[] = [],
+  poll?: { options: string[]; duration_hours: number },
 ): Promise<CommunityPost> {
+  const payload: {
+    body: string
+    media?: CommunityMedia[]
+    poll?: { options: string[]; duration_hours: number }
+  } = { body }
+  if (media.length > 0) payload.media = media
+  if (poll) payload.poll = poll
   return communityFetch('posts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(media.length > 0 ? { body, media } : { body }),
+    body: JSON.stringify(payload),
   })
 }
 
