@@ -4,6 +4,12 @@ import { useRef, useState } from "react"
 import { CalendarDays, Heart, MessageCircle } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
 import { CommunityAvatar, AuthorBadgeIcon, AuthorBadgePill } from "@/components/community/community-author"
+import {
+  PostEmbedCard,
+  RewardUnavailableLine,
+  SystemPostIconTile,
+  SystemPostKindLabel,
+} from "@/components/community/embed-card"
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
@@ -66,6 +72,14 @@ export function CommunityPostDetailView({
   const composerRef = useRef<HTMLTextAreaElement | null>(null)
 
   const author = post.author
+  // System posts (redemption/restock) lead with an icon tile instead of the
+  // author avatar. Restocks are authorless and use the shop name; redemptions
+  // keep the real user's name and badge.
+  const systemKind = post.kind === "user" ? null : post.kind
+  const displayName =
+    post.kind === "restock"
+      ? dictionary.community.shopName
+      : (author?.nickname ?? dictionary.common.user)
   const created = new Date(post.creado)
   const fullTimestamp = `${new Intl.DateTimeFormat(locale, {
     month: "short",
@@ -93,28 +107,48 @@ export function CommunityPostDetailView({
           timestamp and stats on desktop. */}
       <div>
         <div className="flex items-center gap-3 xl:hidden">
-          <CommunityAvatar author={author} size={40} />
+          {systemKind ? (
+            <SystemPostIconTile kind={systemKind} />
+          ) : (
+            <CommunityAvatar author={author} size={40} />
+          )}
           <div className="flex min-w-0 flex-col">
             <span className="flex items-center gap-1.5">
               <span className="truncate text-[14px] font-semibold text-foreground">
-                {author?.nickname ?? dictionary.common.user}
+                {displayName}
               </span>
               <AuthorBadgeIcon badge={author?.badge ?? null} />
             </span>
-            {author && <span className="truncate text-[13px] text-muted-foreground">@{author.nickname}</span>}
+            {systemKind ? (
+              <span className="truncate text-[13px] text-muted-foreground">
+                <SystemPostKindLabel kind={systemKind} />
+              </span>
+            ) : (
+              author && <span className="truncate text-[13px] text-muted-foreground">@{author.nickname}</span>
+            )}
           </div>
         </div>
 
         <div className="hidden xl:flex xl:flex-col xl:gap-5">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3.5">
-              <CommunityAvatar author={author} size={56} />
+              {systemKind ? (
+                <SystemPostIconTile kind={systemKind} size={56} />
+              ) : (
+                <CommunityAvatar author={author} size={56} />
+              )}
               <div className="flex min-w-0 flex-col">
                 <span className="truncate text-[15px] font-semibold text-foreground">
-                  {author?.nickname ?? dictionary.common.user}
+                  {displayName}
                 </span>
-                {author && (
-                  <span className="truncate text-[13px] text-muted-foreground">@{author.nickname}</span>
+                {systemKind ? (
+                  <span className="truncate text-[13px] text-muted-foreground">
+                    <SystemPostKindLabel kind={systemKind} />
+                  </span>
+                ) : (
+                  author && (
+                    <span className="truncate text-[13px] text-muted-foreground">@{author.nickname}</span>
+                  )
                 )}
               </div>
             </div>
@@ -139,7 +173,14 @@ export function CommunityPostDetailView({
           the composer is fixed to the viewport bottom instead of flowing
           before the comments. */}
       <div className="flex min-w-0 flex-col gap-4">
-        <PostBody body={post.body} size="lg" />
+        {post.body && <PostBody body={post.body} size="lg" />}
+
+        {systemKind &&
+          (post.product ? (
+            <PostEmbedCard kind={systemKind} product={post.product} />
+          ) : (
+            <RewardUnavailableLine />
+          ))}
 
         <PostMedia media={post.media} alt={dictionary.community.postImage} hero />
 

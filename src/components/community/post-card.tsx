@@ -4,6 +4,12 @@ import { MessageCircle, Pin } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
 import { LocaleLink } from "@/components/i18n/locale-link"
 import { CommunityAvatar, AuthorBadgeIcon } from "@/components/community/community-author"
+import {
+  PostEmbedCard,
+  RewardUnavailableLine,
+  SystemPostIconTile,
+  SystemPostKindLabel,
+} from "@/components/community/embed-card"
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
@@ -26,10 +32,22 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
     hours: dictionary.community.timeHours,
     days: dictionary.community.timeDays,
   }
+  // System posts (redemption/restock) lead with an icon tile instead of the
+  // author avatar. Restocks are authorless and use the shop name; redemptions
+  // keep the real user's name and badge.
+  const systemKind = post.kind === "user" ? null : post.kind
+  const displayName =
+    post.kind === "restock"
+      ? dictionary.community.shopName
+      : (author?.nickname ?? dictionary.common.user)
 
   return (
     <article className="flex gap-3 px-5 py-4">
-      <CommunityAvatar author={author} size={40} />
+      {systemKind ? (
+        <SystemPostIconTile kind={systemKind} />
+      ) : (
+        <CommunityAvatar author={author} size={40} />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         {post.pinned && (
           <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
@@ -40,20 +58,36 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
 
         <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-[15px] font-semibold text-foreground">
-            {author?.nickname ?? dictionary.common.user}
+            {displayName}
           </span>
           <AuthorBadgeIcon badge={author?.badge ?? null} />
           <span className="min-w-0 truncate text-[13px] text-muted-foreground">
-            {author && `@${author.nickname} · `}
+            {systemKind ? (
+              <>
+                <SystemPostKindLabel kind={systemKind} />
+                {" · "}
+              </>
+            ) : (
+              author && `@${author.nickname} · `
+            )}
             <time dateTime={post.creado} suppressHydrationWarning>
               {formatRelativeTime(post.creado, locale, timeLabels)}
             </time>
           </span>
         </div>
 
-        <LocaleLink href={postHref} className="block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold">
-          <PostBody body={post.body} />
-        </LocaleLink>
+        {post.body && (
+          <LocaleLink href={postHref} className="block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <PostBody body={post.body} />
+          </LocaleLink>
+        )}
+
+        {systemKind &&
+          (post.product ? (
+            <PostEmbedCard kind={systemKind} product={post.product} />
+          ) : (
+            <RewardUnavailableLine />
+          ))}
 
         {post.media.some((item) => item.type === "image") && (
           <LocaleLink href={postHref} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-gold">

@@ -43,8 +43,25 @@ export interface CommunityTopComment {
   creado: string
 }
 
+/** `user` posts are written by people; `redemption`/`restock` posts are
+ * written by the system when a canje is delivered or a product restocks. */
+export type CommunityPostKind = 'user' | 'redemption' | 'restock'
+
+/** Product embedded in a system post. Null on the post when the product row
+ * is gone or soft-deleted (`eliminado`), so the card must degrade gracefully. */
+export interface CommunityProductEmbed {
+  id: number
+  slug: string | null
+  name: string
+  image: string | null
+  price: number
+  stock: number | null
+}
+
 export interface CommunityPost {
   id: number
+  kind: CommunityPostKind
+  product: CommunityProductEmbed | null
   title: string | null
   body: string
   media: CommunityMedia[]
