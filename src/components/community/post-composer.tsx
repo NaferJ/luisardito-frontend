@@ -1,10 +1,14 @@
 "use client"
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
-import { Image as ImageIcon, X } from "lucide-react"
+import { Image as ImageIcon, ListChecks, X } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
 import { useUser } from "@/components/user-provider"
 import { CommunityAvatar } from "@/components/community/community-author"
+import {
+  POLL_DEFAULT_DURATION_HOURS,
+  PollEditor,
+} from "@/components/community/poll-editor"
 import {
   COMMUNITY_POST_BODY_MAX_LENGTH,
   CommunityRequestError,
@@ -47,6 +51,11 @@ export function PostComposer({
   const user = useUser()
   const [body, setBody] = useState("")
   const [mediaItems, setMediaItems] = useState<ComposerMediaItem[]>([])
+  // Images and polls are mutually exclusive: the poll toggle is disabled
+  // while images are attached, the image button while the editor is open.
+  const [pollOpen, setPollOpen] = useState(false)
+  const [pollOptions, setPollOptions] = useState<string[]>(["", ""])
+  const [pollDurationHours, setPollDurationHours] = useState(POLL_DEFAULT_DURATION_HOURS)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [mediaError, setMediaError] = useState<string | null>(null)
@@ -215,8 +224,18 @@ export function PostComposer({
 
   const uploadsInFlight = mediaItems.some((item) => item.status === "uploading")
   const failedUploads = mediaItems.some((item) => item.status === "error")
+  // Mirrors the backend rules: every option must be non-empty after trim
+  // and no two trimmed labels may be identical.
+  const trimmedPollOptions = pollOptions.map((option) => option.trim())
+  const pollValid =
+    trimmedPollOptions.every((option) => option.length > 0) &&
+    new Set(trimmedPollOptions).size === trimmedPollOptions.length
   const canSubmit =
-    body.trim().length > 0 && !pending && !uploadsInFlight && !failedUploads
+    body.trim().length > 0 &&
+    !pending &&
+    !uploadsInFlight &&
+    !failedUploads &&
+    (!pollOpen || pollValid)
 
   const submit = async () => {
     const trimmed = body.trim()
@@ -227,11 +246,17 @@ export function PostComposer({
 
     try {
       const uploadedMedia = mediaItems.flatMap((item) => (item.media ? [item.media] : []))
-      const post = await createPost(trimmed, uploadedMedia)
+      const poll = pollOpen
+        ? { options: trimmedPollOptions, duration_hours: pollDurationHours }
+        : undefined
+      const post = await createPost(trimmed, uploadedMedia, poll)
       for (const item of mediaItems) revokePreviewUrl(item.previewUrl)
       setMediaItems([])
       setMediaError(null)
       setBody("")
+      setPollOpen(false)
+      setPollOptions(["", ""])
+      setPollDurationHours(POLL_DEFAULT_DURATION_HOURS)
       onPosted(post)
     } catch (cause) {
       if (cause instanceof CommunityRequestError && cause.status === 401) {
@@ -356,24 +381,54 @@ export function PostComposer({
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-3 pt-0.5">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={pending || mediaItems.length >= MAX_MEDIA_ITEMS}
-            aria-label={dictionary.community.addImage}
-            className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-          >
-            <ImageIcon className="size-[18px]" aria-hidden="true" />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-            multiple
-            onChange={onFileInputChange}
-            className="hidden"
+        {pollOpen && (
+          <PollEditor
+            options={pollOptions}
+            durationHours={pollDurationHours}
+            onOptionsChange={setPollOptions}
+            onDurationChange={setPollDurationHours}
+            onRemove={() => {
+              setPollOpen(false)
+              setPollOptions(["", ""])
+              setPollDurationHours(POLL_DEFAULT_DURATION_HOURS)
+            }}
+            disabled={pending}
           />
+        )}
+
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={pending || pollOpen || mediaItems.length >= MAX_MEDIA_ITEMS}
+              aria-label={dictionary.community.addImage}
+              className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+            >
+              <ImageIcon className="size-[18px]" aria-hidden="true" />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              multiple
+              onChange={onFileInputChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => setPollOpen((open) => !open)}
+              disabled={pending || mediaItems.length > 0}
+              aria-pressed={pollOpen}
+              aria-label={dictionary.community.addPoll}
+              className={cn(
+                "flex size-9 items-center justify-center rounded-full transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+                pollOpen ? "text-gold" : "text-muted-foreground",
+              )}
+            >
+              <ListChecks className="size-[18px]" aria-hidden="true" />
+            </button>
+          </div>
 
           <div className="flex items-center gap-3">
             {showCounter && (

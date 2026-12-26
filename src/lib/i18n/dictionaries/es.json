@@ -171,7 +171,19 @@
     "topEarners": "Top de la semana",
     "thisWeek": "Esta semana",
     "seeFullLeaderboard": "Ver ranking completo",
-    "reward": "Recompensa"
+    "reward": "Recompensa",
+    "addPoll": "Crear encuesta",
+    "removePoll": "Quitar encuesta",
+    "pollOptionPlaceholder": "Opción {n}",
+    "addPollOption": "+ Añadir opción",
+    "removePollOption": "Quitar opción",
+    "pollLength": "Duración",
+    "pollDuration1h": "1 hora",
+    "pollDuration6h": "6 horas",
+    "pollDuration1d": "1 día",
+    "pollDuration3d": "3 días",
+    "pollDuration7d": "7 días",
+    "pollDuplicateOptions": "Las opciones deben ser distintas"
   },
   "language": {
     "es": "Español",
