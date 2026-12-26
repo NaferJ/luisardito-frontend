@@ -2,7 +2,10 @@
  * proxy routes (which attach the auth cookie) — never the backend
  * directly — so this module stays free of next/headers imports. */
 
-import type { CommunityComment, CommunityFeedPage } from '@/types/community'
+import type { CommunityComment, CommunityFeedPage, CommunityMedia, CommunityPost } from '@/types/community'
+
+/** Mirrors the backend zod schema for post bodies (`community.schema.ts`). */
+export const COMMUNITY_POST_BODY_MAX_LENGTH = 5000
 
 export class CommunityRequestError extends Error {
   constructor(
@@ -22,7 +25,9 @@ async function communityFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const data: unknown = await response.json().catch(() => ({}))
   if (!response.ok) {
     const message =
-      (data as { error?: string }).error ?? `API error: ${response.status}`
+      (data as { error?: string; message?: string }).error ??
+      (data as { message?: string }).message ??
+      `API error: ${response.status}`
     throw new CommunityRequestError(response.status, message)
   }
   return data as T
@@ -36,6 +41,19 @@ export function fetchNewPostsCount(since: string): Promise<{ count: number }> {
   return communityFetch<{ count: number }>(
     `posts/new-count?since=${encodeURIComponent(since)}`,
   )
+}
+
+/** Creates a titleless community post. Media items must already be uploaded
+ * to Cloudinary; the backend rejects any non-Cloudinary URL. */
+export function createPost(
+  body: string,
+  media: CommunityMedia[] = [],
+): Promise<CommunityPost> {
+  return communityFetch('posts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(media.length > 0 ? { body, media } : { body }),
+  })
 }
 
 export function togglePostLike(

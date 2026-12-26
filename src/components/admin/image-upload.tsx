@@ -4,6 +4,11 @@ import { useState, useRef } from "react"
 import Image from "next/image"
 import { Upload, X } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
+import {
+  CloudinaryUploadError,
+  uploadImageToCloudinary,
+  validateImageUploadFile,
+} from "@/lib/cloudinary-upload"
 import { interpolate } from "@/lib/i18n/shared"
 import { cn } from "@/lib/utils"
 
@@ -14,14 +19,6 @@ interface ImageUploadProps {
   readonly onChange: (result: { imagen_url: string; imagen_width: number; imagen_height: number } | null) => void
   readonly folder?: string
   readonly maxSizeMB?: number
-}
-
-interface CloudinaryUploadResult {
-  secure_url: string
-  url: string
-  width: number
-  height: number
-  [key: string]: unknown
 }
 
 export function ImageUpload({
@@ -40,12 +37,12 @@ export function ImageUpload({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const validateFile = (file: File): boolean => {
-    const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]
-    if (!validTypes.includes(file.type)) {
+    const failure = validateImageUploadFile(file, maxSizeMB)
+    if (failure === "type") {
       setError(t.invalidType)
       return false
     }
-    if (file.size > maxSizeMB * 1024 * 1024) {
+    if (failure === "size") {
       setError(interpolate(t.maxSize, { n: maxSizeMB }))
       return false
     }
@@ -59,54 +56,32 @@ export function ImageUpload({
     setProgress(0)
     setError(null)
 
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
-    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
-    if (!cloudName || !uploadPreset) {
-      setError(t.notConfigured)
-      setIsUploading(false)
-      return
-    }
-
-    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`
-    const formData = new FormData()
-    formData.append("file", file)
-    formData.append("upload_preset", uploadPreset)
-    formData.append("folder", folder)
-
     try {
-      // Use XHR for progress tracking
-      const res = await new Promise<CloudinaryUploadResult>((resolve, reject) => {
-        const xhr = new XMLHttpRequest()
-        xhr.open("POST", endpoint)
-        xhr.onload = () => {
-          try {
-            resolve(JSON.parse(xhr.responseText) as CloudinaryUploadResult)
-          } catch {
-            reject(new Error(t.invalidResponse))
-          }
-        }
-        xhr.onerror = () => reject(new Error(t.uploadFailed))
-        if (xhr.upload) {
-          xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
-              setProgress(Math.round((e.loaded / e.total) * 100))
-            }
-          }
-        }
-        xhr.send(formData)
+      const result = await uploadImageToCloudinary({
+        file,
+        folder,
+        onProgress: setProgress,
       })
-
-      const url = res.secure_url || res.url
-      setPreview(url)
+      setPreview(result.url)
       // Capture real dimensions from Cloudinary's response — this is the key
       // piece the legacy frontend threw away.
       onChange({
-        imagen_url: url,
-        imagen_width: res.width,
-        imagen_height: res.height,
+        imagen_url: result.url,
+        imagen_width: result.width,
+        imagen_height: result.height,
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.uploadFailed)
+      if (err instanceof CloudinaryUploadError) {
+        setError(
+          err.reason === "not-configured"
+            ? t.notConfigured
+            : err.reason === "invalid-response"
+              ? t.invalidResponse
+              : t.uploadFailed,
+        )
+      } else {
+        setError(t.uploadFailed)
+      }
     } finally {
       setIsUploading(false)
       setProgress(0)

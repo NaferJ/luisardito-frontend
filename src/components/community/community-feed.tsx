@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { CommunityPostCard } from "@/components/community/post-card"
+import { PostComposer } from "@/components/community/post-composer"
 import { useFeedOrder } from "@/components/community/feed-order-provider"
 import { useI18n } from "@/components/i18n/provider"
 import { fetchFeedPage, fetchNewPostsCount } from "@/lib/community-client"
@@ -59,9 +60,19 @@ export function CommunityFeed({
   const [refreshing, setRefreshing] = useState(false)
   const [newCount, setNewCount] = useState(0)
   const [since, setSince] = useState(() => newestNonPinned(initialData))
+  const sinceRef = useRef(since)
   const topRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const inFlight = useRef(false)
+
+  // Keep the baseline in a ref as well as state so an in-flight poll can be
+  // rejected synchronously when the composer moves the baseline forward —
+  // even if React has not committed that state update yet.
+  const setSinceBaseline = useCallback((next: string) => {
+    if (next === sinceRef.current) return
+    sinceRef.current = next
+    setSince(next)
+  }, [])
 
   // Publish the loaded ordering so the post overlay can walk it with its
   // prev/next chevrons and fill the more-posts rail without refetching.
@@ -73,11 +84,27 @@ export function CommunityFeed({
     setPosts(data.posts)
     setPage(data.page)
     setPages(data.pages)
-    setSince(newestNonPinned(data))
+    setSinceBaseline(newestNonPinned(data))
     setNewCount(0)
     setInitialLoadError(false)
     setLoadMoreError(false)
-  }, [])
+  }, [setSinceBaseline])
+
+  // The backend orders pinned posts first, but a freshly created post is never
+  // pinned. Prepending it is intentionally optimistic for the moment it was
+  // written; a refetch restores the exact pinned-first ordering. Moving the
+  // baseline to the post's own creation time keeps the new-posts count strict
+  // (`creado > since`), and clearing the count covers a poll that raced the
+  // creation response, so the author never gets a pill about their own post.
+  const handlePostCreated = useCallback((post: CommunityPost) => {
+    setPosts((current) =>
+      current.some((candidate) => candidate.id === post.id) ? current : [post, ...current],
+    )
+    setNewCount(0)
+    const nextSince =
+      Date.parse(post.creado) >= Date.parse(sinceRef.current) ? post.creado : sinceRef.current
+    setSinceBaseline(nextSince)
+  }, [setSinceBaseline])
 
   const retryInitial = useCallback(async () => {
     setRefreshing(true)
@@ -124,15 +151,23 @@ export function CommunityFeed({
     return () => observer.disconnect()
   }, [loadMore, initialLoadError])
 
-  // Poll for new posts only while the tab is visible.
+  // Poll for new posts only while the tab is visible. Responses from an old
+  // baseline are ignored: a just-posted composer success moves `since`, and a
+  // slower in-flight poll must not reintroduce that own post as "new".
   useEffect(() => {
+    let active = true
     const id = setInterval(() => {
       if (document.visibilityState !== "visible") return
       fetchNewPostsCount(since)
-        .then(({ count }) => setNewCount(count))
+        .then(({ count }) => {
+          if (active && sinceRef.current === since) setNewCount(count)
+        })
         .catch(() => undefined)
     }, NEW_POSTS_POLL_MS)
-    return () => clearInterval(id)
+    return () => {
+      active = false
+      clearInterval(id)
+    }
   }, [since])
 
   const showNewPosts = async () => {
@@ -167,6 +202,10 @@ export function CommunityFeed({
   return (
     <div className="flex flex-col">
       <div ref={topRef} className="scroll-mt-4" />
+
+      <div className="border-b border-border">
+        <PostComposer onPosted={handlePostCreated} />
+      </div>
 
       {newCount > 0 && (
         <div className="flex justify-center py-2">
