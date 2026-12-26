@@ -144,7 +144,18 @@
     "closePost": "Cerrar publicación",
     "escKey": "Esc",
     "previousPost": "Publicación anterior",
-    "nextPost": "Publicación siguiente"
+    "nextPost": "Publicación siguiente",
+    "pollVoteToSeeResults": "Vota para ver los resultados",
+    "pollVotesOne": "1 voto",
+    "pollVotesMany": "{n} votos",
+    "pollFinalResults": "Resultados finales",
+    "pollLeftDays": "Termina en {n} d",
+    "pollLeftHours": "Termina en {n} h",
+    "pollLeftMinutes": "Termina en {n} min",
+    "pollLeftLessThanMinute": "Termina en <1 min",
+    "pollOptionAria": "{label}, {pct}%",
+    "pollOptionVotedAria": "{label}, {pct}%, tu voto",
+    "pollError": "No se pudo registrar tu voto."
   },
   "language": {
     "es": "Español",

@@ -56,6 +56,22 @@ export function createPost(
   })
 }
 
+/** Single-post fetch (`GET posts/<id>`) — used to recover fresh poll state
+ * after a 409 (already voted elsewhere / poll just expired). */
+export function fetchPost(postId: number): Promise<CommunityPost> {
+  return communityFetch<CommunityPost>(`posts/${postId}`)
+}
+
+/** Casts a poll vote. Votes are final (one per user); the response is the
+ * full updated post DTO with poll results revealed. */
+export function votePoll(postId: number, optionId: number): Promise<CommunityPost> {
+  return communityFetch(`posts/${postId}/poll/vote`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ option_id: optionId }),
+  })
+}
+
 export function togglePostLike(
   postId: number,
 ): Promise<{ liked: boolean; like_count: number }> {

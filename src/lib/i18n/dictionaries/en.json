@@ -144,7 +144,18 @@
     "closePost": "Close post",
     "escKey": "Esc",
     "previousPost": "Previous post",
-    "nextPost": "Next post"
+    "nextPost": "Next post",
+    "pollVoteToSeeResults": "Vote to see results",
+    "pollVotesOne": "1 vote",
+    "pollVotesMany": "{n} votes",
+    "pollFinalResults": "Final results",
+    "pollLeftDays": "{n}d left",
+    "pollLeftHours": "{n}h left",
+    "pollLeftMinutes": "{n}m left",
+    "pollLeftLessThanMinute": "<1m left",
+    "pollOptionAria": "{label}, {pct}%",
+    "pollOptionVotedAria": "{label}, {pct}%, your vote",
+    "pollError": "Could not register your vote."
   },
   "language": {
     "es": "Español",
