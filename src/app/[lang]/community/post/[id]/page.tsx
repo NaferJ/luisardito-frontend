@@ -60,7 +60,7 @@ export default async function CommunityPostPage({ params }: Params) {
     <SiteShell>
       <div className="flex flex-col gap-4">
         <h1 className="sr-only">{dictionary.community.title}</h1>
-        <CommunityPostDetailView post={post} railFallbackPosts={feed?.posts ?? []} />
+        <CommunityPostDetailView post={post} railFallbackPosts={feed?.posts ?? []} layout="page" />
       </div>
     </SiteShell>
   )

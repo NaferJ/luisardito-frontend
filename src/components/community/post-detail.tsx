@@ -63,9 +63,14 @@ function StatRow({
 export function CommunityPostDetailView({
   post,
   railFallbackPosts = [],
+  layout = "overlay",
 }: Readonly<{
   post: CommunityPostDetail
   railFallbackPosts?: CommunityPost[]
+  /** The overlay owns the whole viewport at xl, while the hard-loaded page
+   * shares xl-width space with the site sidebar. Delay the page's rail
+   * layout until 2xl so deep links do not squeeze the post column. */
+  layout?: "overlay" | "page"
 }>) {
   const { dictionary, locale } = useI18n()
   const [comments, setComments] = useState<CommunityComment[]>(post.comments)
@@ -94,6 +99,25 @@ export function CommunityPostDetailView({
     minute: "2-digit",
   }).format(created)}`
 
+  const pageLayout = layout === "page"
+  const gridClasses = pageLayout
+    ? "2xl:grid 2xl:grid-cols-[240px_minmax(0,640px)_240px] 2xl:items-start 2xl:gap-8 2xl:px-8 2xl:py-8 2xl:pb-8"
+    : "xl:grid xl:grid-cols-[300px_minmax(0,640px)_300px] xl:items-start xl:gap-8 xl:px-8 xl:py-8 xl:pb-8"
+  const compactMetaVisibility = pageLayout ? "2xl:hidden" : "xl:hidden"
+  const wideMetaClasses = pageLayout
+    ? "hidden 2xl:flex 2xl:flex-col 2xl:gap-5"
+    : "hidden xl:flex xl:flex-col xl:gap-5"
+  const centeredColumnClasses = pageLayout
+    ? "xl:mx-auto xl:w-full xl:max-w-[640px] 2xl:mx-0 2xl:max-w-none"
+    : ""
+  const postColumnClasses = pageLayout
+    ? `flex min-w-0 flex-col gap-4 ${centeredColumnClasses}`
+    : "flex min-w-0 flex-col gap-4"
+  const railVisibility = pageLayout ? "hidden 2xl:block" : "hidden xl:block"
+  // Below xl the page uses the phone layout, whose composer is fixed to the
+  // bottom and needs the large padding. From xl upward it flows inline.
+  const bottomPadding = pageLayout ? "xl:pb-8" : ""
+
   const handleReply = (comment: CommunityComment) => {
     setReplyTarget(comment)
     composerRef.current?.focus()
@@ -106,11 +130,11 @@ export function CommunityPostDetailView({
   }
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 pb-28 xl:grid xl:grid-cols-[300px_minmax(0,640px)_300px] xl:items-start xl:gap-8 xl:px-8 xl:py-8 xl:pb-8">
+    <div className={`flex flex-col gap-6 px-5 py-6 pb-28 ${bottomPadding} ${gridClasses}`}>
       {/* Meta column — a compact author row on phone, the full card with
           timestamp and stats on desktop. */}
-      <div>
-        <div className="flex items-center gap-3 xl:hidden">
+      <div className={centeredColumnClasses}>
+        <div className={`flex items-center gap-3 ${compactMetaVisibility}`}>
           {systemKind ? (
             <SystemPostIconTile kind={systemKind} />
           ) : (
@@ -133,7 +157,7 @@ export function CommunityPostDetailView({
           </div>
         </div>
 
-        <div className="hidden xl:flex xl:flex-col xl:gap-5">
+        <div className={wideMetaClasses}>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3.5">
               {systemKind ? (
@@ -177,7 +201,7 @@ export function CommunityPostDetailView({
       {/* Post column — body, media, actions, composer, comments. On phone
           the composer is fixed to the viewport bottom instead of flowing
           before the comments. */}
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className={postColumnClasses}>
         {post.body && <PostBody body={post.body} size="lg" />}
 
         {systemKind &&
@@ -233,7 +257,7 @@ export function CommunityPostDetailView({
       </div>
 
       {/* More posts rail — desktop only. */}
-      <div className="hidden xl:block">
+      <div className={railVisibility}>
         <MorePostsRail currentPostId={post.id} fallbackPosts={railFallbackPosts} />
       </div>
     </div>
