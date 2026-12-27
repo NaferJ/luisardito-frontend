@@ -69,6 +69,7 @@ export interface CommunityPost {
   status: string
   view_count: number
   like_count: number
+  save_count: number
   comment_count: number
   top_comment: CommunityTopComment | null
   poll: CommunityPoll | null
@@ -77,6 +78,22 @@ export interface CommunityPost {
   actualizado: string
   edited_at: string | null
   viewer_liked: boolean
+  viewer_saved: boolean
+}
+
+export type CommunityReportReason = 'spam' | 'harassment' | 'nsfw' | 'other'
+export type CommunityReportTargetType = 'post' | 'comment'
+export type CommunityReportStatus = 'open' | 'resolved'
+
+/** `POST /api/community/(posts|comments)/<id>/report` — 201 response. */
+export interface CommunityReport {
+  id: number
+  target_type: CommunityReportTargetType
+  target_id: number
+  reason: CommunityReportReason
+  note: string | null
+  status: CommunityReportStatus
+  creado: string
 }
 
 export interface CommunityFeedPage {

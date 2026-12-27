@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { CalendarDays, Heart, MessageCircle } from "lucide-react"
+import { Bookmark, CalendarDays, Heart, MessageCircle } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
 import { CommunityAvatar, AuthorBadgeIcon, AuthorBadgePill } from "@/components/community/community-author"
 import {
@@ -13,6 +13,9 @@ import {
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
+import { SaveButton } from "@/components/community/save-button"
+import { ShareButton } from "@/components/community/share-button"
+import { ReportMenu } from "@/components/community/report-menu"
 import { PostPoll } from "@/components/community/post-poll"
 import { CommentThread } from "@/components/community/comment-thread"
 import { CommentComposer } from "@/components/community/comment-composer"
@@ -56,7 +59,7 @@ function StatRow({
 
 /** The full post detail — shared by the intercepted overlay and the
  * hard-loaded page. Owns the comment tree state, the reply targeting, and
- * the live replies/likes counts mirrored into the meta column. */
+ * the live replies/likes/saves counts mirrored into the meta column. */
 export function CommunityPostDetailView({
   post,
   railFallbackPosts = [],
@@ -68,6 +71,7 @@ export function CommunityPostDetailView({
   const [comments, setComments] = useState<CommunityComment[]>(post.comments)
   const [commentCount, setCommentCount] = useState(post.comment_count)
   const [likeCount, setLikeCount] = useState(post.like_count)
+  const [saveCount, setSaveCount] = useState(post.save_count)
   const [replyTarget, setReplyTarget] = useState<CommunityComment | null>(null)
   const composerRef = useRef<HTMLTextAreaElement | null>(null)
 
@@ -165,6 +169,7 @@ export function CommunityPostDetailView({
           <div className="flex flex-col divide-y divide-border border-y border-border">
             <StatRow icon={MessageCircle} count={commentCount} label={dictionary.community.replies} />
             <StatRow icon={Heart} count={likeCount} label={dictionary.community.likes} />
+            <StatRow icon={Bookmark} count={saveCount} label={dictionary.community.saves} />
           </div>
         </div>
       </div>
@@ -186,7 +191,7 @@ export function CommunityPostDetailView({
 
         {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <span
             className="flex items-center gap-1.5 text-[14px] text-muted-foreground"
             aria-label={interpolate(dictionary.community.repliesAria, { count: commentCount })}
@@ -201,6 +206,15 @@ export function CommunityPostDetailView({
             size="lg"
             onChange={(_liked, count) => setLikeCount(count)}
           />
+          <SaveButton
+            postId={post.id}
+            initialSaved={post.viewer_saved}
+            initialCount={post.save_count}
+            size="lg"
+            onChange={(_saved, count) => setSaveCount(count)}
+          />
+          <ShareButton postId={post.id} size="lg" />
+          <ReportMenu targetType="post" targetId={post.id} size="lg" className="ml-auto" />
         </div>
 
         <hr className="border-border" />

@@ -12,9 +12,12 @@ import { getAuthToken } from '@/lib/cookies'
  *   GET  posts/<id>            -> GET /api/community/posts/<id>
  *   POST posts                 -> POST /api/community/posts
  *   POST posts/<id>/like       -> POST /api/community/posts/<id>/like
+ *   POST posts/<id>/save       -> POST /api/community/posts/<id>/save
+ *   POST posts/<id>/report     -> POST /api/community/posts/<id>/report
  *   POST posts/<id>/comments   -> POST /api/community/posts/<id>/comments
  *   POST posts/<id>/poll/vote  -> POST /api/community/posts/<id>/poll/vote
  *   POST comments/<id>/like    -> POST /api/community/comments/<id>/like
+ *   POST comments/<id>/report  -> POST /api/community/comments/<id>/report
  *
  * There is no GET posts/<id>/comments passthrough on purpose: the backend
  * embeds the comment tree in the post detail response.
@@ -26,9 +29,12 @@ const GET_PATHS = new Set(['posts', 'posts/new-count'])
 const GET_POST_DETAIL_PATH = /^posts\/\d+$/
 const POST_WRITE_PATHS = [
   /^posts\/\d+\/like$/,
+  /^posts\/\d+\/save$/,
+  /^posts\/\d+\/report$/,
   /^posts\/\d+\/comments$/,
   /^posts\/\d+\/poll\/vote$/,
   /^comments\/\d+\/like$/,
+  /^comments\/\d+\/report$/,
 ]
 
 function upstreamUrl(joined: string, search: string): string {
@@ -72,8 +78,8 @@ export async function POST(request: Request, context: Context): Promise<Response
     )
   }
 
-  // Post/comment creation need the JSON body forwarded; the like endpoints
-  // have no body, so an empty read is fine for them.
+  // Post/comment creation, poll votes and reports need the JSON body
+  // forwarded; the like/save toggles have no body, so an empty read is fine.
   const bodyText = await request.text()
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
   if (bodyText.length > 0) headers['Content-Type'] = 'application/json'
