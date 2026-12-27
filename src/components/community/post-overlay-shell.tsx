@@ -117,17 +117,20 @@ export function PostOverlayShell({
           </span>
         </div>
         {index >= 0 && (
+          // Replace the intercepted post URL while walking the feed. If these
+          // were history pushes, Close/Escape would merely return to the
+          // previous post overlay instead of dismissing back to the feed.
           <div className="pointer-events-auto flex items-center gap-2">
             <ChromeButton
               label={dictionary.community.previousPost}
-              onClick={() => newer && localizedRouter.push(`/community/post/${newer.id}`)}
+              onClick={() => newer && localizedRouter.replace(`/community/post/${newer.id}`)}
               disabled={!newer}
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </ChromeButton>
             <ChromeButton
               label={dictionary.community.nextPost}
-              onClick={() => older && localizedRouter.push(`/community/post/${older.id}`)}
+              onClick={() => older && localizedRouter.replace(`/community/post/${older.id}`)}
               disabled={!older}
             >
               <ChevronRight className="size-5" aria-hidden="true" />

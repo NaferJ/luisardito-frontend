@@ -158,8 +158,8 @@ export function PostComposer({
       ? dictionary.community.imageWrongType
       : interpolate(dictionary.community.imageTooBig, { n: IMAGE_UPLOAD_MAX_SIZE_MB })
 
-  const addFiles = (files: FileList | null) => {
-    if (!files || files.length === 0) return
+  const addFiles = (files: File[]) => {
+    if (files.length === 0) return
 
     const remainingSlots = MAX_MEDIA_ITEMS - mediaItems.length
     if (remainingSlots <= 0) {
@@ -205,7 +205,10 @@ export function PostComposer({
   }
 
   const onFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = event.currentTarget.files
+    // Copy the selection before clearing the input: input.files is live in
+    // Chromium, so resetting the value first empties the FileList and the
+    // attachment is lost.
+    const files = Array.from(event.currentTarget.files ?? [])
     event.currentTarget.value = ""
     addFiles(files)
   }

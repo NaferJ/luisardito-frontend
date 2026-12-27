@@ -3,8 +3,9 @@ import type { BroadcasterStream } from "@/lib/broadcaster"
 import type { Dictionary } from "@/lib/i18n/shared"
 
 /** Kick live banner for the community rail — rendered only while
- * `stream.is_live`. Kept deliberately quiet: a small tinted status chip
- * and the stream title, so it reads as status rather than an ad. */
+ * `stream.is_live`. Kept deliberately quiet: a compact status line and the
+ * stream title in the same card language as the rest of the rail, so it
+ * reads as status rather than an ad. */
 export function LiveBanner({
   channelUrl,
   stream,
@@ -20,14 +21,16 @@ export function LiveBanner({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={dictionary.community.watchOnKick}
-      className="group flex h-[60px] items-center gap-3 rounded-2xl bg-card px-5 outline-none transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-gold"
+      className="group flex min-h-16 items-center gap-3 rounded-2xl bg-card px-4 py-3 outline-none transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-gold"
     >
-      <span className="flex h-5 shrink-0 items-center gap-1.5 rounded-full bg-[#53fc18]/10 px-2 text-[11px] font-medium text-[#53fc18]">
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-        {dictionary.community.live}
-      </span>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-card-foreground">
-        {stream.title ?? dictionary.community.liveFallbackTitle}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#53fc18] uppercase">
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+          {dictionary.community.live}
+        </span>
+        <span className="truncate text-[13px] font-medium text-card-foreground">
+          {stream.title ?? dictionary.community.liveFallbackTitle}
+        </span>
       </span>
       <ArrowUpRight
         aria-hidden="true"

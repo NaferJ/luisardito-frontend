@@ -16,7 +16,7 @@ export function BadgeHoverLabel({
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
-        render={<span className={cn("inline-flex shrink-0 cursor-help rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold", className)} />}
+        render={<span role="img" className={cn("inline-flex shrink-0 cursor-help rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold", className)} />}
         aria-label={label}
       >
         {children}
