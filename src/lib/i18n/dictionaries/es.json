@@ -221,7 +221,15 @@
     "pollDuration1d": "1 día",
     "pollDuration3d": "3 días",
     "pollDuration7d": "7 días",
-    "pollDuplicateOptions": "Las opciones deben ser distintas"
+    "pollDuplicateOptions": "Las opciones deben ser distintas",
+    "searchPlaceholder": "Buscar en la comunidad",
+    "searchSubmit": "Buscar",
+    "searchResultsFor": "Resultados para '{query}'",
+    "searchCountOne": "1 resultado",
+    "searchCountMany": "{count} resultados",
+    "searchClear": "Borrar búsqueda",
+    "searchEmpty": "No se encontraron publicaciones para '{query}'",
+    "searchError": "No se pudieron cargar los resultados."
   },
   "language": {
     "es": "Español",

@@ -9,6 +9,7 @@ import { getAuthToken } from '@/lib/cookies'
  * Strict allowlist of proxied paths — anything else is a 404:
  *   GET  posts                 -> GET /api/community/posts
  *   GET  posts/new-count       -> GET /api/community/posts/new-count
+ *   GET  posts/search          -> GET /api/community/posts/search
  *   GET  posts/<id>            -> GET /api/community/posts/<id>
  *   POST posts                 -> POST /api/community/posts
  *   POST posts/<id>/like       -> POST /api/community/posts/<id>/like
@@ -25,7 +26,7 @@ import { getAuthToken } from '@/lib/cookies'
 
 type Context = { params: Promise<{ path: string[] }> }
 
-const GET_PATHS = new Set(['posts', 'posts/new-count'])
+const GET_PATHS = new Set(['posts', 'posts/new-count', 'posts/search'])
 const GET_POST_DETAIL_PATH = /^posts\/\d+$/
 const POST_WRITE_PATHS = [
   /^posts\/\d+\/like$/,
