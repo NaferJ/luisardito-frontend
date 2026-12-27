@@ -1,11 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { CommunityPostCard } from "@/components/community/post-card"
+import { PostCardSkeleton } from "@/components/community/post-card-skeleton"
 import { PostComposer } from "@/components/community/post-composer"
+import { SearchResults } from "@/components/community/search-results"
 import { useFeedOrder } from "@/components/community/feed-order-provider"
 import { useI18n } from "@/components/i18n/provider"
-import { fetchFeedPage, fetchNewPostsCount } from "@/lib/community-client"
+import { fetchFeedPage, fetchNewPostsCount, mergeCommunityPosts } from "@/lib/community-client"
 import { interpolate } from "@/lib/i18n/shared"
 import type { CommunityFeedPage, CommunityPost } from "@/types/community"
 
@@ -24,24 +27,6 @@ function newestNonPinned(page: CommunityFeedPage | null): string {
   return newest ?? new Date().toISOString()
 }
 
-function mergePosts(existing: CommunityPost[], incoming: CommunityPost[]): CommunityPost[] {
-  const seen = new Set(existing.map((post) => post.id))
-  return [...existing, ...incoming.filter((post) => !seen.has(post.id))]
-}
-
-function PostCardSkeleton() {
-  return (
-    <div aria-hidden="true" className="flex animate-pulse gap-3 px-5 py-4">
-      <div className="size-10 shrink-0 rounded-full bg-secondary" />
-      <div className="flex flex-1 flex-col gap-2.5">
-        <div className="h-3.5 w-1/3 rounded-full bg-secondary" />
-        <div className="h-3.5 w-full rounded-full bg-secondary" />
-        <div className="h-3.5 w-2/3 rounded-full bg-secondary" />
-      </div>
-    </div>
-  )
-}
-
 export function CommunityFeed({
   initialData,
   initialError,
@@ -51,6 +36,14 @@ export function CommunityFeed({
 }>) {
   const { dictionary } = useI18n()
   const { setPosts: setFeedOrderPosts } = useFeedOrder()
+  const searchParams = useSearchParams()
+  // The active search query lives in the URL (`?q=`), so a results view is
+  // shareable and a direct load starts in search mode. While it is set the
+  // feed column swaps to the results view; because that swap is a render
+  // branch of this same component — not an unmount — the feed state below
+  // survives and is exactly restored when search clears.
+  const searchQuery = (searchParams.get("q") ?? "").trim()
+  const searchActive = searchQuery.length > 0
   const [posts, setPosts] = useState<CommunityPost[]>(initialData?.posts ?? [])
   const [page, setPage] = useState(initialData?.page ?? 1)
   const [pages, setPages] = useState(initialData?.pages ?? 1)
@@ -76,9 +69,12 @@ export function CommunityFeed({
 
   // Publish the loaded ordering so the post overlay can walk it with its
   // prev/next chevrons and fill the more-posts rail without refetching.
+  // While search mode is on screen the results view publishes its own
+  // ordering instead; this effect republishes the feed's when it ends.
   useEffect(() => {
+    if (searchActive) return
     setFeedOrderPosts(posts)
-  }, [posts, setFeedOrderPosts])
+  }, [posts, setFeedOrderPosts, searchActive])
 
   const applyFirstPage = useCallback((data: CommunityFeedPage) => {
     setPosts(data.posts)
@@ -124,7 +120,7 @@ export function CommunityFeed({
     setLoadMoreError(false)
     try {
       const data = await fetchFeedPage(page + 1)
-      setPosts((prev) => mergePosts(prev, data.posts))
+      setPosts((prev) => mergeCommunityPosts(prev, data.posts))
       setPage(data.page)
       setPages(data.pages)
     } catch {
@@ -137,10 +133,12 @@ export function CommunityFeed({
 
   // Infinite scroll: fetch the next page when the sentinel nears the
   // viewport. Offset pagination can shift as new posts arrive, so
-  // appends are deduped by post id.
+  // appends are deduped by post id. The sentinel unmounts while search
+  // mode is active, so the effect reruns on mode changes to re-observe
+  // the freshly remounted node when the feed comes back.
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || initialLoadError) return
+    if (!sentinel || initialLoadError || searchActive) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore()
@@ -149,12 +147,14 @@ export function CommunityFeed({
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [loadMore, initialLoadError])
+  }, [loadMore, initialLoadError, searchActive])
 
   // Poll for new posts only while the tab is visible. Responses from an old
   // baseline are ignored: a just-posted composer success moves `since`, and a
-  // slower in-flight poll must not reintroduce that own post as "new".
+  // slower in-flight poll must not reintroduce that own post as "new". The
+  // poll pauses in search mode — the pill belongs to the feed view.
   useEffect(() => {
+    if (searchActive) return
     let active = true
     const id = setInterval(() => {
       if (document.visibilityState !== "visible") return
@@ -168,7 +168,7 @@ export function CommunityFeed({
       active = false
       clearInterval(id)
     }
-  }, [since])
+  }, [since, searchActive])
 
   const showNewPosts = async () => {
     if (refreshing) return
@@ -181,6 +181,19 @@ export function CommunityFeed({
     } finally {
       setRefreshing(false)
     }
+  }
+
+  // Search mode takes precedence over everything else in the column — even
+  // a failed initial feed load — because searching is exactly what a user
+  // reaches for when the feed itself is broken. The composer is part of the
+  // feed view, so it disappears for the duration. The results component is
+  // keyed by the query: each distinct search remounts into a fresh load.
+  if (searchActive) {
+    return (
+      <div className="flex flex-col">
+        <SearchResults key={searchQuery} query={searchQuery} />
+      </div>
+    )
   }
 
   if (initialLoadError) {

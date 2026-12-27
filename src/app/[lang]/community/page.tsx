@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { SiteShell } from "@/components/site-shell"
 import { CommunityFeed } from "@/components/community/community-feed"
+import { CommunitySearchBox } from "@/components/community/search-box"
 import { CommunityRail } from "@/components/community/rail/community-rail"
 import { PointsStrip } from "@/components/community/rail/points-strip"
 import { getCommunityFeed, getRecentRedemptions, getWeeklyTopEarners } from "@/lib/community"
@@ -54,6 +55,12 @@ export default async function CommunityPage() {
         <div className="xl:flex xl:gap-8">
           <section className="w-full xl:max-w-[680px] xl:border-x xl:border-border">
             {user && myPosition && <PointsStrip entry={myPosition} dictionary={dictionary} />}
+            {/* Below xl the rail (with its own search box) is hidden, so the
+                feed column gets an inline copy above the composer — same
+                conditional-render pattern as the phone points strip. */}
+            <div className="border-b border-border px-4 py-3 xl:hidden">
+              <CommunitySearchBox />
+            </div>
             <CommunityFeed initialData={feed} initialError={feedError} />
           </section>
           <aside className="hidden w-[380px] shrink-0 xl:block">

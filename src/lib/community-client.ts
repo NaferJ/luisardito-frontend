@@ -15,6 +15,21 @@ import type {
 /** Mirrors the backend zod schema for post bodies (`community.schema.ts`). */
 export const COMMUNITY_POST_BODY_MAX_LENGTH = 5000
 
+/** Mirrors the backend zod schema for search queries (`community.schema.ts`):
+ * `q` must be 2–100 characters after trim. */
+export const COMMUNITY_SEARCH_QUERY_MIN_LENGTH = 2
+export const COMMUNITY_SEARCH_QUERY_MAX_LENGTH = 100
+
+/** Appends a page of posts deduped by id: offset pagination shifts as new
+ * posts arrive, so the same row can surface on two consecutive pages. */
+export function mergeCommunityPosts(
+  existing: CommunityPost[],
+  incoming: CommunityPost[],
+): CommunityPost[] {
+  const seen = new Set(existing.map((post) => post.id))
+  return [...existing, ...incoming.filter((post) => !seen.has(post.id))]
+}
+
 export class CommunityRequestError extends Error {
   constructor(
     readonly status: number,
@@ -43,6 +58,17 @@ async function communityFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function fetchFeedPage(page: number): Promise<CommunityFeedPage> {
   return communityFetch<CommunityFeedPage>(`posts?page=${page}&limit=20&sort=new`)
+}
+
+/** Community search (`GET posts/search?q=…`): same paginated envelope and
+ * full post DTOs as the feed, newest-first, pinned ordering ignored. The
+ * backend validates `q` at 2–100 characters and rate-limits this endpoint
+ * more aggressively than the feed (30/min), so a 429 is an expected,
+ * recoverable response rather than an error state. */
+export function searchCommunityPosts(query: string, page: number): Promise<CommunityFeedPage> {
+  return communityFetch<CommunityFeedPage>(
+    `posts/search?q=${encodeURIComponent(query)}&page=${page}&limit=20`,
+  )
 }
 
 export function fetchNewPostsCount(since: string): Promise<{ count: number }> {

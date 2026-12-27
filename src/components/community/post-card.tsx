@@ -24,8 +24,12 @@ import type { CommunityPost } from "@/types/community"
 /** Feed card for a community post. The body, media and replies count link
  * to the post overlay route (intercepted into the modal on soft nav);
  * the like button stays outside the links so it never triggers
- * navigation. */
-export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
+ * navigation. The optional `highlight` (active search query) is threaded
+ * into the body renderer, which wraps exact matches in gold marks. */
+export function CommunityPostCard({
+  post,
+  highlight,
+}: Readonly<{ post: CommunityPost; highlight?: string }>) {
   const { dictionary, locale } = useI18n()
   const author = post.author
   const postHref = `/community/post/${post.id}`
@@ -81,7 +85,7 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
 
         {post.body && (
           <LocaleLink href={postHref} className="block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold">
-            <PostBody body={post.body} />
+            <PostBody body={post.body} highlight={highlight} />
           </LocaleLink>
         )}
 

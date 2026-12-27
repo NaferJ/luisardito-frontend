@@ -221,7 +221,15 @@
     "pollDuration1d": "1 day",
     "pollDuration3d": "3 days",
     "pollDuration7d": "7 days",
-    "pollDuplicateOptions": "Options must be different"
+    "pollDuplicateOptions": "Options must be different",
+    "searchPlaceholder": "Search the community",
+    "searchSubmit": "Search",
+    "searchResultsFor": "Results for '{query}'",
+    "searchCountOne": "1 result",
+    "searchCountMany": "{count} results",
+    "searchClear": "Clear search",
+    "searchEmpty": "No posts found for '{query}'",
+    "searchError": "Search results could not be loaded."
   },
   "language": {
     "es": "Español",
