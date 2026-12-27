@@ -13,6 +13,9 @@ import {
 import { PostBody } from "@/components/community/post-body"
 import { PostMedia } from "@/components/community/post-media"
 import { LikeButton } from "@/components/community/like-button"
+import { SaveButton } from "@/components/community/save-button"
+import { ShareButton } from "@/components/community/share-button"
+import { ReportMenu } from "@/components/community/report-menu"
 import { PostPoll } from "@/components/community/post-poll"
 import { formatRelativeTime } from "@/lib/relative-time"
 import { interpolate } from "@/lib/i18n/shared"
@@ -97,7 +100,7 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
 
         {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <LocaleLink
             href={postHref}
             className="flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
@@ -107,6 +110,9 @@ export function CommunityPostCard({ post }: Readonly<{ post: CommunityPost }>) {
             {post.comment_count}
           </LocaleLink>
           <LikeButton postId={post.id} initialLiked={post.viewer_liked} initialCount={post.like_count} />
+          <SaveButton postId={post.id} initialSaved={post.viewer_saved} initialCount={post.save_count} />
+          <ShareButton postId={post.id} />
+          <ReportMenu targetType="post" targetId={post.id} className="ml-auto" />
         </div>
       </div>
     </article>

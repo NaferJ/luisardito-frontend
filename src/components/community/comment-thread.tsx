@@ -4,6 +4,7 @@ import { Pin } from "lucide-react"
 import { useI18n } from "@/components/i18n/provider"
 import { CommunityAvatar, AuthorBadgeIcon } from "@/components/community/community-author"
 import { CommentLikeButton } from "@/components/community/comment-like-button"
+import { ReportMenu } from "@/components/community/report-menu"
 import { formatRelativeTime } from "@/lib/relative-time"
 import type { RelativeTimeLabels } from "@/lib/relative-time"
 import type { CommunityComment } from "@/types/community"
@@ -73,6 +74,7 @@ function CommentRow({
             initialLiked={comment.viewer_liked}
             initialCount={comment.like_count}
           />
+          <ReportMenu targetType="comment" targetId={comment.id} size="xs" />
         </div>
       </div>
     </div>

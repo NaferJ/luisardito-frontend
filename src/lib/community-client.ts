@@ -2,7 +2,15 @@
  * proxy routes (which attach the auth cookie) — never the backend
  * directly — so this module stays free of next/headers imports. */
 
-import type { CommunityComment, CommunityFeedPage, CommunityMedia, CommunityPost } from '@/types/community'
+import type {
+  CommunityComment,
+  CommunityFeedPage,
+  CommunityMedia,
+  CommunityPost,
+  CommunityReport,
+  CommunityReportReason,
+  CommunityReportTargetType,
+} from '@/types/community'
 
 /** Mirrors the backend zod schema for post bodies (`community.schema.ts`). */
 export const COMMUNITY_POST_BODY_MAX_LENGTH = 5000
@@ -88,6 +96,14 @@ export function togglePostLike(
   return communityFetch(`posts/${postId}/like`, { method: 'POST' })
 }
 
+/** The save toggle returns the same bare toggle shape as likes
+ * (`{ saved, save_count }`) — there is no response envelope. */
+export function togglePostSave(
+  postId: number,
+): Promise<{ saved: boolean; save_count: number }> {
+  return communityFetch(`posts/${postId}/save`, { method: 'POST' })
+}
+
 export function toggleCommentLike(
   commentId: number,
 ): Promise<{ liked: boolean; like_count: number }> {
@@ -106,5 +122,21 @@ export function createComment(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(parentId ? { body, parent_id: parentId } : { body }),
+  })
+}
+
+/** Reports a post or comment. Blank notes are omitted entirely because the
+ * backend accepts either no note or a trimmed 1–500 character note. */
+export function reportCommunityContent(
+  targetType: CommunityReportTargetType,
+  targetId: number,
+  reason: CommunityReportReason,
+  note?: string,
+): Promise<CommunityReport> {
+  const trimmed = note?.trim()
+  return communityFetch(`${targetType === 'post' ? 'posts' : 'comments'}/${targetId}/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(trimmed ? { reason, note: trimmed } : { reason }),
   })
 }
